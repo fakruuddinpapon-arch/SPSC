@@ -1,0 +1,39 @@
+{% extends "junior/base.html" %}
+
+{% block title %}My Home | SPSC Junior{% endblock %}
+
+{% block junior_content %}
+<section class="junior-hero">
+    <div class="junior-hero__text">
+        <p class="junior-hero__eyebrow">SPSC Junior</p>
+        <h1>Hello, Star!</h1>
+        <p class="junior-hero__lead">Welcome to your club space. Choose a big button to begin.</p>
+    </div>
+    <div class="junior-hero__badge" aria-hidden="true">
+        {% include "partials/icon.html" with name="star" %}
+    </div>
+    <p class="junior-hero__member">{{ request.user.display_name }} &middot; SPSC Junior</p>
+</section>
+
+<h2 class="junior-heading">What would you like to do?</h2>
+
+<nav class="junior-grid" aria-label="SPSC Junior sections">
+    {% for tile in tiles %}
+    <a class="junior-tile" href="{{ tile.href }}">
+        <span class="junior-tile__icon">{% include "partials/icon.html" with name=tile.icon %}</span>
+        <span class="junior-tile__label">{{ tile.label }}</span>
+        <span class="junior-tile__go" aria-hidden="true">{% include "partials/icon.html" with name="arrow-right" %}</span>
+    </a>
+    {% endfor %}
+</nav>
+
+<section class="junior-notice" aria-labelledby="junior-news-title">
+    <div class="junior-notice__head">
+        <span class="junior-notice__icon">{% include "partials/icon.html" with name="megaphone" %}</span>
+        <h2 id="junior-news-title">Club News</h2>
+    </div>
+    <p>No new notices yet. Club announcements approved for everyone will appear here.</p>
+</section>
+
+<p class="junior-demo-note">Preview interface &mdash; no real member data is shown.</p>
+{% endblock %}

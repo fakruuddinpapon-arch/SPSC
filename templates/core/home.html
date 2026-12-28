@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load static brand %}
+
+{% block title %}Star Private Sporting Club | Austagram, Kishoreganj{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/public.css' %}">{% endblock %}
+{% block body_class %}public-body home-page{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="container hero__grid">
+        <div class="hero__copy">
+            <p class="eyebrow eyebrow--gold">Star Private Sporting Club &middot; Established 2024</p>
+            <h1 class="hero__title">From Tara to <span>STAR</span></h1>
+            <p class="hero__motto">Preserving Our Roots, Building Our Future.</p>
+            <p class="hero__lead">
+                A home for sports, creativity, culture and community in Austagram, Kishoreganj &mdash;
+                built so every member can play, create, express, learn and grow together.
+            </p>
+            <div class="hero__actions">
+                <a class="btn btn--gold btn--large" href="{% url 'core:junior' %}">
+                    Enter SPSC Junior {% include "partials/icon.html" with name="arrow-right" %}
+                </a>
+                {% if not is_junior_user %}
+                <a class="btn btn--ghost-light btn--large" href="{% url 'core:management' %}">SPSC Management</a>
+                {% endif %}
+            </div>
+            <ul class="hero__pillars" aria-label="Club pillars">
+                <li>Sports</li>
+                <li>Creativity</li>
+                <li>Culture</li>
+                <li>Community</li>
+            </ul>
+        </div>
+        <div class="hero__mark" aria-hidden="true">
+            <div class="hero__emblem">
+                <img src="{% brand_asset 'logo-primary' %}" width="240" height="240" alt="">
+            </div>
+            <span class="hero__est">Est. 2024</span>
+        </div>
+    </div>
+</section>
+
+<section class="section pillars" aria-labelledby="pillars-title">
+    <div class="container">
+        <div class="section-head">
+            <p class="eyebrow">One Club &middot; Four Pillars</p>
+            <h2 id="pillars-title">Built for every kind of talent.</h2>
+            <p>Sport, art and community belong together. SPSC brings them into one shared club life.</p>
+        </div>
+        <div class="pillar-grid">
+            <article class="pillar-card">
+                <span class="pillar-card__icon">{% include "partials/icon.html" with name="trophy" %}</span>
+                <h3>Sports</h3>
+                <p>Cricket, football, badminton, swimming, athletics, volleyball, traditional games and future sports.</p>
+                <p class="pillar-card__tags">Teams &middot; Training &middot; Tournaments &middot; Fair play</p>
+            </article>
+            <article class="pillar-card">
+                <span class="pillar-card__icon">{% include "partials/icon.html" with name="palette" %}</span>
+                <h3>Creativity</h3>
+                <p>Drawing and painting, photography, graphic design, creative writing, storytelling, crafts and innovation.</p>
+                <p class="pillar-card__tags">Portfolios &middot; Workshops &middot; Awards</p>
+            </article>
+            <article class="pillar-card">
+                <span class="pillar-card__icon">{% include "partials/icon.html" with name="music" %}</span>
+                <h3>Culture</h3>
+                <p>Singing, music, dance, poetry, recitation, drama, festivals and the traditions of Bangladesh.</p>
+                <p class="pillar-card__tags">Heritage &middot; Performance &middot; Archives</p>
+            </article>
+            <article class="pillar-card">
+                <span class="pillar-card__icon">{% include "partials/icon.html" with name="heart" %}</span>
+                <h3>Community</h3>
+                <p>Announcements, events, volunteering, environmental initiatives and moderated community feedback.</p>
+                <p class="pillar-card__tags">Belonging &middot; Service &middot; Teamwork</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section experiences" aria-labelledby="experiences-title">
+    <div class="container">
+        <div class="section-head">
+            <p class="eyebrow">Two Simple Experiences</p>
+            <h2 id="experiences-title">Simple for children. Powerful for administrators.</h2>
+            <p>One club, two clear spaces &mdash; designed for the people who use them.</p>
+        </div>
+        <div class="experience-grid{% if is_junior_user %} experience-grid--single{% endif %}">
+            <article class="experience-card experience-card--junior">
+                <img class="experience-card__mark" src="{% brand_asset 'logo-sports' %}" width="84" height="84" alt="">
+                <p class="eyebrow">For young members</p>
+                <h3>SPSC Junior</h3>
+                <p class="experience-card__lead">A calm, friendly space made for children from Class 5 onwards. Big buttons, clear words and only appropriate information.</p>
+                <ul class="check-list check-list--two">
+                    <li>{% include "partials/icon.html" with name="check-circle" %} My Profile</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} My Sports</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} My Activities</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} My Achievements</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} My Schedule</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Club News</li>
+                </ul>
+                <a class="btn btn--dark btn--large btn--block" href="{% url 'core:junior' %}">
+                    Open SPSC Junior {% include "partials/icon.html" with name="arrow-right" %}
+                </a>
+                <p class="experience-card__note">{% include "partials/icon.html" with name="shield" %} Private information stays protected.</p>
+            </article>
+            {% if not is_junior_user %}
+            <article class="experience-card experience-card--management">
+                <div class="experience-card__monogram" aria-hidden="true">SPSC</div>
+                <p class="eyebrow eyebrow--gold">For committee, coaches &amp; staff</p>
+                <h3>SPSC Management</h3>
+                <p class="experience-card__lead">Professional tools for the people who run the club &mdash; organised in clear modules with role-based access.</p>
+                <ul class="check-list check-list--two check-list--light">
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Dashboard</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Members</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Sports</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Cultural</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Community</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Events</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Attendance</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Finance</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Reports</li>
+                    <li>{% include "partials/icon.html" with name="check-circle" %} Settings</li>
+                </ul>
+                <a class="btn btn--gold btn--large btn--block" href="{% url 'core:management' %}">
+                    Open SPSC Management {% include "partials/icon.html" with name="arrow-right" %}
+                </a>
+                <p class="experience-card__note experience-card__note--gold">{% include "partials/icon.html" with name="shield" %} Least-privilege permissions by role.</p>
+            </article>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="section legacy" id="legacy" aria-labelledby="legacy-title">
+    <div class="container legacy__grid">
+        <div class="legacy__copy">
+            <p class="eyebrow eyebrow--gold">Our Identity &middot; The Legacy Behind STAR</p>
+            <h2 id="legacy-title">From <span>Tara</span> to <span>STAR</span></h2>
+            <p class="legacy__lead">
+                The name STAR is inspired by our grandfather, Taraj Uddin Sarkar.
+                The word STAR comes from Tara &mdash; and his legacy is part of our club&rsquo;s identity.
+            </p>
+            <p class="legacy__text">
+                This space will preserve the memories that shape us: the inspiration behind our name,
+                the founding chapter of our club, and the first team identity our members wore with pride.
+                Every photograph and story will be shared with respect, accuracy and consent.
+            </p>
+            <div class="chapter-list">
+                <div class="chapter">
+                    <span class="chapter__num">01</span>
+                    <div>
+                        <h3>The Legacy Behind STAR</h3>
+                        <p>The inspiration behind our name and our grandfather&rsquo;s legacy.</p>
+                    </div>
+                </div>
+                <div class="chapter">
+                    <span class="chapter__num">02</span>
+                    <div>
+                        <h3>Where Our Journey Began</h3>
+                        <p>The founding-era memory of the people who started the club together.</p>
+                    </div>
+                </div>
+                <div class="chapter">
+                    <span class="chapter__num">03</span>
+                    <div>
+                        <h3>Our First Team Identity</h3>
+                        <p>The first jersey celebration and the beginning of our sports culture.</p>
+                    </div>
+                </div>
+            </div>
+            <p class="legacy__archive-note">{% include "partials/icon.html" with name="shield" %} The historical archive is being prepared with care and appropriate consent.</p>
+        </div>
+        <div class="legacy__art" aria-hidden="true">
+            <div class="legacy__frame">
+                <img src="{% brand_asset 'logo-primary' %}" width="240" height="240" alt="">
+                <p class="legacy__frame-quote">From Tara to STAR</p>
+                <span class="legacy__frame-sub">A Legacy That Inspires Generations</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section cta-band" aria-labelledby="cta-title">
+    <div class="container cta-band__inner">
+        <div>
+            <p class="eyebrow eyebrow--gold">Play &middot; Create &middot; Express &middot; Contribute</p>
+            <h2 id="cta-title">A place for every member of the club.</h2>
+            <p>Sports, creativity, culture and community &mdash; organised simply and safely.</p>
+        </div>
+        <div class="cta-band__actions">
+            <a class="btn btn--gold btn--large" href="{% url 'core:junior' %}">SPSC Junior</a>
+            {% if not is_junior_user %}
+            <a class="btn btn--ghost-light btn--large" href="{% url 'core:management' %}">SPSC Management</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

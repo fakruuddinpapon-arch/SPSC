@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static brand %}
+
+{% block title %}Log in | Star Private Sporting Club{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/public.css' %}">
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+{% block body_class %}public-body login-page{% endblock %}
+
+{% block content %}
+<section class="login-section">
+    <div class="container login-wrap">
+        <div class="login-card">
+            <img class="login-card__mark" src="{% brand_asset 'logo-primary' %}" width="84" height="84" alt="">
+            <p class="eyebrow">Member &amp; Staff Access</p>
+            <h1>Welcome back</h1>
+            <p class="login-card__lead">Sign in to open your SPSC space.</p>
+
+            {% if login_locked %}
+            <div class="form-alert" role="alert">
+                <p>Too many failed login attempts. Please wait a few minutes and try again.</p>
+            </div>
+            {% elif form.non_field_errors %}
+            <div class="form-alert" role="alert">
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'accounts:login' %}" class="login-form" novalidate>
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                <div class="form-field">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+                <div class="form-field">
+                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    {{ form.password }}
+                    {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+                </div>
+                <button class="btn btn--gold btn--large btn--block" type="submit">Log in</button>
+            </form>
+
+            <p class="login-card__note">
+                {% include "partials/icon.html" with name="shield" %}
+                <span>Never share your password. Children should ask a guardian for help.</span>
+            </p>
+            <p class="login-card__back"><a href="{% url 'core:home' %}">&larr; Back to homepage</a></p>
+        </div>
+    </div>
+</section>
+{% endblock %}

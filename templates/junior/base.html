@@ -1,0 +1,36 @@
+{% load static brand %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SPSC Junior{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% brand_asset 'favicon' %}">
+    <link rel="stylesheet" href="{% static 'css/spsc.css' %}">
+    <link rel="stylesheet" href="{% static 'css/junior.css' %}">
+</head>
+<body class="junior-body">
+    <a class="skip-link" href="#junior-main">Skip to content</a>
+    <header class="junior-header">
+        <div class="junior-header__inner">
+            <a class="junior-brand" href="{% url 'core:junior' %}">
+                <img src="{% brand_asset 'logo-primary' %}" width="48" height="48" alt="">
+                <span>
+                    <strong>SPSC Junior</strong>
+                    <small>Star Private Sporting Club</small>
+                </span>
+            </a>
+            <form method="post" action="{% url 'accounts:logout' %}" class="junior-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="junior-exit junior-exit--button">Log out</button>
+            </form>
+        </div>
+    </header>
+    <main id="junior-main" class="junior-main">
+        {% block junior_content %}{% endblock %}
+    </main>
+    <footer class="junior-footer">
+        <p>{% include "partials/icon.html" with name="shield" %} Your private information is always protected.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,69 @@
+{% extends "management/base.html" %}
+
+{% block title %}Dashboard | SPSC Management{% endblock %}
+
+{% block management_content %}
+<section class="mgmt-welcome">
+    <div>
+        <p class="mgmt-kicker">Command centre</p>
+        <h2>Welcome to SPSC Management</h2>
+        <p>This management shell is ready for the club&rsquo;s modules. Live records will appear here step by step &mdash; nothing is shown until its module is built and permission-checked.</p>
+    </div>
+    <span class="pill pill--gold">Interface preview</span>
+</section>
+
+<section class="mgmt-stats" aria-label="Summary placeholders">
+    <article class="stat-card">
+        <span class="stat-card__icon">{% include "partials/icon.html" with name="users" %}</span>
+        <span class="stat-card__label">Active members</span>
+        <strong class="stat-card__value">{{ member_count }}</strong>
+        <span class="stat-card__note">Arrives in Phase 4</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-card__icon">{% include "partials/icon.html" with name="trophy" %}</span>
+        <span class="stat-card__label">Teams</span>
+        <strong class="stat-card__value">&mdash;</strong>
+        <span class="stat-card__note">Arrives in Phase 5</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-card__icon">{% include "partials/icon.html" with name="calendar" %}</span>
+        <span class="stat-card__label">Upcoming events</span>
+        <strong class="stat-card__value">&mdash;</strong>
+        <span class="stat-card__note">Arrives with activity modules</span>
+    </article>
+    <article class="stat-card">
+        <span class="stat-card__icon">{% include "partials/icon.html" with name="wallet" %}</span>
+        <span class="stat-card__label">Finance summary</span>
+        <strong class="stat-card__value">&mdash;</strong>
+        <span class="stat-card__note">Arrives in Phase 10</span>
+    </article>
+</section>
+
+<section class="mgmt-panel" aria-labelledby="modules-title">
+    <div class="mgmt-panel__head">
+        <h2 id="modules-title">Club modules</h2>
+        <p>Every area has its own permissions, validation and audit trail.</p>
+    </div>
+    <div class="mgmt-card-grid">
+        {% for card in quick_cards %}
+        <a class="module-card" href="{{ card.href }}">
+            <span class="module-card__icon">{% include "partials/icon.html" with name=card.icon %}</span>
+            <span class="module-card__top">
+                <strong>{{ card.label }}</strong>
+                <span class="phase-pill">{{ card.phase }}</span>
+            </span>
+            <span class="module-card__desc">{{ card.description }}</span>
+            <span class="module-card__link">Open preview {% include "partials/icon.html" with name="arrow-right" %}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="mgmt-privacy">
+    <span class="mgmt-privacy__icon">{% include "partials/icon.html" with name="shield" %}</span>
+    <div>
+        <h2>Private by design</h2>
+        <p>Children&rsquo;s documents, contact details and guardian information will only be visible to authorised roles. Every sensitive access will be recorded in the audit log.</p>
+    </div>
+</section>
+{% endblock %}

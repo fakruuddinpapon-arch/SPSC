@@ -1,0 +1,137 @@
+/* SPSC Authentication pages */
+
+.login-section {
+    min-height: 60vh;
+    padding: clamp(2.5rem, 7vw, 4.5rem) 0;
+    background: radial-gradient(circle at 50% 0%, rgba(197, 160, 89, 0.16), transparent 46%),
+        var(--spsc-cream);
+}
+
+.login-wrap {
+    display: flex;
+    justify-content: center;
+}
+
+.login-card {
+    width: min(460px, 100%);
+    padding: clamp(1.5rem, 4vw, 2.4rem);
+    border: 1px solid var(--spsc-line);
+    border-top: 5px solid var(--spsc-gold);
+    border-radius: 22px;
+    background: var(--spsc-paper);
+    box-shadow: var(--shadow-md);
+}
+
+.login-card__mark {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 1rem;
+    border-radius: 50%;
+}
+
+.login-card .eyebrow {
+    margin-bottom: 0.4rem;
+    text-align: center;
+}
+
+.login-card h1 {
+    margin-bottom: 0.4rem;
+    font-size: clamp(1.7rem, 4vw, 2.1rem);
+    text-align: center;
+}
+
+.login-card__lead {
+    margin-bottom: 1.4rem;
+    color: var(--spsc-muted);
+    text-align: center;
+}
+
+.login-form {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.2rem;
+}
+
+.form-field {
+    display: grid;
+    gap: 0.35rem;
+}
+
+.form-field label {
+    color: var(--spsc-black);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.form-input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.75rem 0.9rem;
+    border: 1.5px solid #cfc8b9;
+    border-radius: 10px;
+    background: var(--spsc-paper);
+    color: var(--spsc-text);
+    font-size: 1rem;
+}
+
+.form-input:focus {
+    border-color: var(--spsc-gold);
+    outline: 3px solid rgba(197, 160, 89, 0.3);
+    outline-offset: 1px;
+}
+
+.form-alert {
+    margin-bottom: 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid #e3b8b0;
+    border-left: 4px solid #b34535;
+    border-radius: 10px;
+    background: #fbf1ee;
+    color: #7c2d1f;
+    font-size: 0.9rem;
+}
+
+.form-alert p {
+    margin: 0;
+}
+
+.field-error {
+    margin: 0;
+    color: #a13324;
+    font-size: 0.85rem;
+}
+
+.login-card__note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 0 0 1.1rem;
+    padding: 0.8rem 0.9rem;
+    border-radius: 10px;
+    background: #fbf8f1;
+    color: var(--spsc-muted);
+    font-size: 0.82rem;
+}
+
+.login-card__note .icon {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.15rem;
+    color: var(--spsc-gold-deep);
+}
+
+.login-card__back {
+    margin: 0;
+    font-size: 0.86rem;
+    text-align: center;
+}
+
+.login-card__back a {
+    color: var(--spsc-gold-deep);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.login-card__back a:hover {
+    text-decoration: underline;
+}

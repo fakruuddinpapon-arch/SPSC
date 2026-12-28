@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Austagram Kishoreganj location logo placeholder">
+  <rect width="240" height="240" rx="28" fill="#0A0A0A"/>
+  <rect x="6" y="6" width="228" height="228" rx="23" fill="none" stroke="#C5A059" stroke-width="2" opacity="0.6"/>
+  <path d="M64 160 108 54h24l44 106h-22l-10-24H96l-10 24Z" fill="none" stroke="#C5A059" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M104 118 120 80l16 38Z" fill="none" stroke="#E3C98F" stroke-width="3" stroke-linejoin="round"/>
+  <text x="120" y="192" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" letter-spacing="2.5" fill="#FFFFFF">AUSTAGRAM</text>
+  <text x="120" y="216" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="13" letter-spacing="3" fill="#C5A059">KISHOREGANJ</text>
+</svg>

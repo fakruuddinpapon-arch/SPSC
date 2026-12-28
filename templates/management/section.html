@@ -1,0 +1,22 @@
+{% extends "management/base.html" %}
+
+{% block title %}{{ section.label }} | SPSC Management{% endblock %}
+
+{% block management_content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'core:management' %}">Dashboard</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ section.label }}</span>
+</nav>
+
+<section class="mgmt-panel mgmt-placeholder">
+    <div class="mgmt-placeholder__icon">{% include "partials/icon.html" with name=section.icon %}</div>
+    <span class="phase-pill">{{ section.phase }}</span>
+    <h2>{{ section.empty_title }}</h2>
+    <p>{{ section.message }}</p>
+    <p class="mgmt-placeholder__desc">{{ section.description }}</p>
+    <a class="btn btn--outline-dark" href="{% url 'core:management' %}">
+        {% include "partials/icon.html" with name="arrow-left" %} Back to dashboard
+    </a>
+</section>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% load static brand %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block meta_description %}Star Private Sporting Club — sports, creativity, culture and community in Austagram, Kishoreganj, Bangladesh.{% endblock %}">
+    <title>{% block title %}Star Private Sporting Club{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% brand_asset 'favicon' %}">
+    <link rel="stylesheet" href="{% static 'css/spsc.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}public-body{% endblock %}">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    {% include "partials/public_header.html" %}
+    <main id="main-content">
+        {% block content %}{% endblock %}
+    </main>
+    {% include "partials/public_footer.html" %}
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

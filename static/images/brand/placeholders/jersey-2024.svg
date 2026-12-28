@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 540" width="480" height="540" role="img" aria-label="SPSC first team jersey placeholder">
+  <rect width="480" height="540" fill="#0A0A0A"/>
+  <rect x="14" y="14" width="452" height="512" rx="18" fill="none" stroke="#C5A059" stroke-width="2" opacity="0.55"/>
+  <path d="M160 92 196 64a48 48 0 0 0 88 0l36 28 58 54-42 62-34-26v288H180V182l-34 26-42-62Z" fill="#151515" stroke="#C5A059" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M196 64a48 48 0 0 0 88 0" fill="none" stroke="#C5A059" stroke-width="3"/>
+  <path d="M240 176 250.6 208.6 284.8 209.7 257.6 230 267 261.3 240 241.7 213 261.3 222.4 230 195.2 209.7 229.4 208.6Z" fill="#C5A059"/>
+  <text x="240" y="312" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="6" fill="#FFFFFF">SPSC</text>
+  <text x="240" y="344" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="14" letter-spacing="4" fill="#C5A059">FIRST TEAM KIT</text>
+  <text x="240" y="492" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="12" letter-spacing="3" fill="#8A8A8A">PLACEHOLDER REFERENCE</text>
+</svg>

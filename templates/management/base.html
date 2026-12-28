@@ -1,0 +1,85 @@
+{% load static brand %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SPSC Management{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{% brand_asset 'favicon' %}">
+    <link rel="stylesheet" href="{% static 'css/spsc.css' %}">
+    <link rel="stylesheet" href="{% static 'css/management.css' %}">
+</head>
+<body class="mgmt-body">
+    <a class="skip-link" href="#mgmt-main">Skip to main content</a>
+    <div class="mgmt-layout">
+        <div class="mgmt-overlay" data-drawer-close hidden></div>
+        <aside id="mgmt-sidebar" class="mgmt-sidebar" aria-label="Management navigation">
+            <div class="mgmt-sidebar__brand">
+                <a class="mgmt-brand" href="{% url 'core:management' %}">
+                    <img src="{% brand_asset 'logo-primary' %}" width="44" height="44" alt="">
+                    <span>
+                        <strong>SPSC</strong>
+                        <small>Management Suite</small>
+                    </span>
+                </a>
+                <button type="button" class="mgmt-sidebar__close" data-drawer-close aria-label="Close menu">
+                    {% include "partials/icon.html" with name="close" %}
+                </button>
+            </div>
+            <nav class="mgmt-nav" aria-label="Management sections">
+                {% for group in nav_groups %}
+                <p class="mgmt-nav__label">{{ group.label }}</p>
+                <ul>
+                    {% for item in group.items %}
+                    <li>
+                        <a class="mgmt-nav__link{% if item.slug == active_section %} is-active{% endif %}" href="{{ item.href }}"{% if item.slug == active_section %} aria-current="page"{% endif %}>
+                            {% include "partials/icon.html" with name=item.icon %}
+                            <span>{{ item.label }}</span>
+                            {% if item.slug == active_section %}<span class="mgmt-nav__dot" aria-hidden="true"></span>{% endif %}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endfor %}
+            </nav>
+            <div class="mgmt-sidebar__footer">
+                <form method="post" action="{% url 'accounts:logout' %}" class="mgmt-logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="mgmt-nav__link mgmt-logout-btn">
+                        {% include "partials/icon.html" with name="log-out" %}
+                        <span>Log out</span>
+                    </button>
+                </form>
+                <a href="{% url 'core:home' %}" class="mgmt-sidebar__home">
+                    {% include "partials/icon.html" with name="arrow-left" %}
+                    <span>Back to club website</span>
+                </a>
+                <p>Interface preview &middot; demo data only</p>
+            </div>
+        </aside>
+        <div class="mgmt-main">
+            <header class="mgmt-topbar">
+                <button type="button" class="mgmt-menu-btn" data-drawer-toggle aria-controls="mgmt-sidebar" aria-expanded="false">
+                    {% include "partials/icon.html" with name="menu" %}
+                    <span class="sr-only">Open navigation</span>
+                </button>
+                <div class="mgmt-topbar__title">
+                    <span class="mgmt-topbar__eyebrow">SPSC Management</span>
+                    <span class="mgmt-topbar__page">{{ page_title }}</span>
+                </div>
+                <div class="mgmt-user">
+                    <span class="mgmt-user__avatar" aria-hidden="true">{{ request.user.initials }}</span>
+                    <span class="mgmt-user__text">
+                        <strong>{{ request.user.display_name }}</strong>
+                        <small>{{ request.user.get_role_display }}</small>
+                    </span>
+                </div>
+            </header>
+            <main id="mgmt-main" class="mgmt-content">
+                {% block management_content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <script src="{% static 'js/management.js' %}" defer></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="SPSC emblem placeholder">
+  <rect width="240" height="240" rx="120" fill="#0A0A0A"/>
+  <circle cx="120" cy="120" r="110" fill="none" stroke="#C5A059" stroke-width="4"/>
+  <circle cx="120" cy="120" r="99" fill="none" stroke="#C5A059" stroke-width="1.5" opacity="0.55"/>
+  <path d="M120 44 138.4 93.6 191.2 96.6 150.4 129.4 164.2 180.4 120 152 75.8 180.4 89.6 129.4 48.8 96.6 101.6 93.6Z" fill="none" stroke="#C5A059" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M120 78 129.2 103.8 155.6 105.3 135 122 142 148 120 133.5 98 148 105 122 84.4 105.3 110.8 103.8Z" fill="#C5A059"/>
+  <text x="120" y="207" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="13" letter-spacing="2.5" fill="#E3C98F">EST. 2024</text>
+</svg>
