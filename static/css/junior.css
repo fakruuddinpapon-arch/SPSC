@@ -54,6 +54,18 @@
     text-transform: uppercase;
 }
 
+.junior-header__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.45rem;
+}
+
+.junior-main > .flash-stack {
+    margin-bottom: 1.25rem;
+}
+
 .junior-logout-form {
     margin: 0;
 }

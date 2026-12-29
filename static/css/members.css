@@ -1,0 +1,945 @@
+/* ==========================================================================
+   SPSC Member Management (Phase 4) — directory, profile, forms, Junior views
+   ========================================================================== */
+
+/* Shared form primitives (management pages do not load auth.css) ---------- */
+
+.form-field {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+}
+
+.form-field label {
+    color: var(--spsc-black);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.form-input {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.75rem 0.9rem;
+    border: 1.5px solid #cfc8b9;
+    border-radius: 10px;
+    background: var(--spsc-paper);
+    color: var(--spsc-text);
+    font-size: 1rem;
+}
+
+.form-input:focus {
+    border-color: var(--spsc-gold);
+    outline: 3px solid rgba(197, 160, 89, 0.3);
+    outline-offset: 1px;
+}
+
+.form-input--textarea {
+    min-height: 96px;
+    resize: vertical;
+}
+
+.form-check {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--spsc-gold-deep);
+}
+
+.form-field--check {
+    align-content: start;
+    padding-top: 0.2rem;
+}
+
+.form-alert {
+    margin-bottom: 1rem;
+    padding: 0.8rem 1rem;
+    border: 1px solid #e3b8b0;
+    border-left: 4px solid #b34535;
+    border-radius: 10px;
+    background: #fbf1ee;
+    color: #7c2d1f;
+    font-size: 0.9rem;
+}
+
+.form-alert p {
+    margin: 0;
+}
+
+.field-error {
+    margin: 0;
+    color: #a13324;
+    font-size: 0.85rem;
+}
+
+.mem-help {
+    margin: 0;
+    color: var(--spsc-muted);
+    font-size: 0.78rem;
+}
+
+.mem-optional {
+    color: var(--spsc-muted);
+    font-size: 0.76rem;
+    font-weight: 500;
+}
+
+.mem-check-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+/* Buttons ---------------------------------------------------------------- */
+
+.btn--compact {
+    min-height: 38px;
+    padding: 0.4rem 0.8rem;
+    border-width: 1.5px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+}
+
+.btn--danger-outline {
+    border-color: #d8a79f;
+    background: transparent;
+    color: #9a2f1f;
+}
+
+.btn--danger-outline:hover {
+    border-color: #9a2f1f;
+    background: #9a2f1f;
+    color: #ffffff;
+}
+
+/* Headings + layout helpers ---------------------------------------------- */
+
+.mem-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.mem-name-bn {
+    color: var(--spsc-muted);
+    font-size: 0.86rem;
+    font-weight: 500;
+}
+
+.mem-muted {
+    color: var(--spsc-muted);
+    font-size: 0.88rem;
+}
+
+.mem-nowrap {
+    white-space: nowrap;
+}
+
+.mem-back-row {
+    margin: 0;
+}
+
+.mem-id {
+    display: inline-block;
+    padding: 0.1rem 0.4rem;
+    border: 1px solid #e6dbc1;
+    border-radius: 6px;
+    background: #f5f0e4;
+    color: #4a4234;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.mem-id-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0.2rem 0 0;
+}
+
+/* Badges ----------------------------------------------------------------- */
+
+.mem-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: #f0ede6;
+    color: #4a463f;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.mem-badge--active,
+.mem-badge--consent-granted {
+    background: #e8f3ec;
+    color: #1f6b3c;
+}
+
+.mem-badge--pending {
+    background: #fbf0d9;
+    color: #7d5715;
+}
+
+.mem-badge--suspended,
+.mem-badge--consent-declined {
+    background: #fbe9e5;
+    color: #8a2a1b;
+}
+
+.mem-badge--inactive,
+.mem-badge--muted,
+.mem-badge--consent-withdrawn {
+    background: #eeece7;
+    color: #5c574f;
+}
+
+.mem-badge--minor {
+    background: #f7eedb;
+    color: #7a5b20;
+}
+
+.mem-badge--cat {
+    background: var(--spsc-black);
+    color: var(--spsc-gold-light);
+}
+
+.mem-badge--soft {
+    background: #f3efe6;
+    color: #5f5338;
+}
+
+.mem-badge--gold {
+    background: rgba(197, 160, 89, 0.2);
+    color: #6f5320;
+}
+
+/* Stats ------------------------------------------------------------------ */
+
+.mem-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.mem-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.95rem 1.05rem;
+    border: 1px solid var(--spsc-line);
+    border-radius: 14px;
+    background: var(--spsc-paper);
+    box-shadow: var(--shadow-sm);
+}
+
+.mem-stat__label {
+    color: var(--spsc-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.mem-stat__value {
+    color: var(--spsc-black);
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+/* Filters + directory table ---------------------------------------------- */
+
+.mem-filters {
+    display: grid;
+    grid-template-columns: minmax(180px, 1.8fr) repeat(3, minmax(130px, 1fr)) auto;
+    gap: 0.75rem;
+    align-items: end;
+    margin-bottom: 1rem;
+}
+
+.mem-filters__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.mem-filters .btn {
+    min-height: 50px;
+    padding: 0.6rem 1rem;
+    font-size: 0.88rem;
+}
+
+.mem-result-count {
+    margin: 0.2rem 0 0.75rem;
+    color: var(--spsc-muted);
+    font-size: 0.82rem;
+}
+
+.mem-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.mem-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.mem-table th {
+    padding: 0.6rem 0.7rem;
+    border-bottom: 1px solid var(--spsc-line);
+    color: var(--spsc-muted);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.mem-table td {
+    padding: 0.7rem;
+    border-bottom: 1px solid #efebe2;
+    vertical-align: middle;
+}
+
+.mem-table tbody tr:hover {
+    background: #fcfaf5;
+}
+
+.mem-table--compact {
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+}
+
+.mem-table--compact th,
+.mem-table--compact td {
+    padding: 0.45rem 0.5rem;
+}
+
+.mem-name-link {
+    display: block;
+    color: var(--spsc-black);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.mem-name-link:hover {
+    color: var(--spsc-gold-deep);
+    text-decoration: underline;
+}
+
+.mem-cell-actions {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.mem-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--spsc-line);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--spsc-gold-deep);
+    text-decoration: none;
+}
+
+.mem-icon-btn:hover {
+    border-color: var(--spsc-gold);
+    background: #fbf8f1;
+}
+
+.mem-icon-btn .icon {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.mem-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.mem-page-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 40px;
+    padding: 0.45rem 0.8rem;
+    border: 1.5px solid var(--spsc-line);
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--spsc-black);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.mem-page-btn:hover {
+    border-color: var(--spsc-gold);
+}
+
+.mem-page-info {
+    color: var(--spsc-muted);
+    font-size: 0.82rem;
+}
+
+.mem-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 2.5rem 1rem;
+    text-align: center;
+}
+
+.mem-empty__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 16px;
+    background: var(--spsc-black);
+    color: var(--spsc-gold);
+}
+
+.mem-empty h3 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.mem-empty p {
+    max-width: 46ch;
+    margin: 0 0 0.4rem;
+    color: var(--spsc-muted);
+    font-size: 0.9rem;
+}
+
+/* Detail cards ----------------------------------------------------------- */
+
+.mem-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.mem-card--wide {
+    grid-column: 1 / -1;
+}
+
+.mem-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.7rem;
+}
+
+.mem-card__title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.85rem;
+    font-size: 1.02rem;
+}
+
+.mem-card__head .mem-card__title {
+    margin-bottom: 0;
+}
+
+.mem-card__title .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--spsc-gold-deep);
+}
+
+.mem-card__hint {
+    margin: 0 0 0.8rem;
+    color: var(--spsc-muted);
+    font-size: 0.84rem;
+}
+
+.mem-card__hint .icon {
+    width: 1rem;
+    height: 1rem;
+    color: var(--spsc-gold-deep);
+}
+
+.mem-dl {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+}
+
+.mem-dl > div {
+    display: grid;
+    grid-template-columns: minmax(110px, 38%) 1fr;
+    gap: 0.5rem;
+    align-items: baseline;
+}
+
+.mem-dl dt {
+    color: var(--spsc-muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.mem-dl dd {
+    margin: 0;
+    font-size: 0.92rem;
+    overflow-wrap: anywhere;
+}
+
+.mem-notes {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+}
+
+/* People lists (guardians, emergency contacts) --------------------------- */
+
+.mem-person-list,
+.mem-doc-list,
+.mem-audit-list,
+.mem-consent-list {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mem-person {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--spsc-line);
+    border-radius: 12px;
+    background: #fcfbf8;
+}
+
+.mem-person__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.mem-person__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.2rem;
+    font-weight: 700;
+}
+
+.mem-person__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.9rem;
+    margin: 0;
+    color: var(--spsc-muted);
+    font-size: 0.84rem;
+}
+
+.mem-person__meta .icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.mem-person__note {
+    margin: 0.3rem 0 0;
+    color: var(--spsc-muted);
+    font-size: 0.82rem;
+}
+
+.mem-person__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.mem-inline-form {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+}
+
+/* Consent records -------------------------------------------------------- */
+
+.mem-consent {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.7rem;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--spsc-line);
+    border-radius: 10px;
+    background: #fbf9f4;
+}
+
+.mem-consent__scope {
+    min-width: 12rem;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+
+.mem-consent__meta {
+    color: var(--spsc-muted);
+    font-size: 0.8rem;
+}
+
+.mem-consent__note {
+    flex-basis: 100%;
+    color: var(--spsc-muted);
+    font-size: 0.8rem;
+}
+
+.mem-details {
+    margin-top: 0.8rem;
+}
+
+.mem-details summary {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--spsc-gold-deep);
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Private documents ------------------------------------------------------ */
+
+.mem-doc {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--spsc-line);
+    border-radius: 12px;
+    background: #fcfbf8;
+}
+
+.mem-doc__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.mem-doc__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.2rem;
+    font-weight: 700;
+}
+
+.mem-doc__label {
+    color: var(--spsc-muted);
+    font-weight: 500;
+}
+
+.mem-doc__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.mem-input--sm {
+    width: 14rem;
+    max-width: 100%;
+    min-height: 38px;
+    padding: 0.35rem 0.6rem;
+    font-size: 0.84rem;
+}
+
+/* Activity + callouts ---------------------------------------------------- */
+
+.mem-audit-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 0.7rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px dashed var(--spsc-line);
+    font-size: 0.88rem;
+}
+
+.mem-audit-list li:last-child {
+    border-bottom: 0;
+}
+
+.mem-audit__action {
+    font-weight: 700;
+}
+
+.mem-audit__meta {
+    color: var(--spsc-muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+}
+
+.mem-callout {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--spsc-line);
+    border-left: 4px solid var(--spsc-gold);
+    border-radius: 12px;
+    background: #fbf8f1;
+}
+
+.mem-callout--warning {
+    border-color: #e8d09a;
+    border-left-color: #b8862d;
+    background: #fdf7e9;
+}
+
+.mem-callout--info {
+    border-color: #c9d6e6;
+    border-left-color: #3d6a9a;
+    background: #f3f7fb;
+}
+
+.mem-callout__title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.3rem;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.mem-callout__title .icon {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+.mem-callout__list {
+    margin: 0.2rem 0 0.4rem 1.1rem;
+    padding: 0;
+    font-size: 0.88rem;
+    list-style: disc;
+}
+
+.mem-callout__hint {
+    margin: 0;
+    color: var(--spsc-muted);
+    font-size: 0.82rem;
+}
+
+/* Forms ------------------------------------------------------------------ */
+
+.mem-form-panel {
+    max-width: 980px;
+}
+
+.mem-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+}
+
+.mem-form-grid > .form-field:has(textarea) {
+    grid-column: 1 / -1;
+}
+
+.mem-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+}
+
+/* SPSC Junior profile views ---------------------------------------------- */
+
+.junior-id-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem 1rem;
+    margin: 0 0 1.2rem;
+    padding: 1rem;
+    border: 1px solid var(--spsc-line);
+    border-radius: 14px;
+    background: #fbf8f1;
+}
+
+.junior-id-card > div {
+    display: grid;
+    gap: 0.15rem;
+}
+
+.junior-id-card dt {
+    color: var(--spsc-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.junior-id-card dd {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.junior-subcard {
+    margin: 0 0 1rem;
+    padding: 1rem;
+    border: 1px solid var(--spsc-line);
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.junior-subcard h2 {
+    margin-bottom: 0.6rem;
+    font-size: 1rem;
+}
+
+.junior-subtitle {
+    margin: 0 0 0.6rem;
+    font-size: 1.05rem;
+}
+
+.junior-children {
+    display: grid;
+    gap: 0.65rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.junior-child-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 64px;
+    padding: 0.85rem 0.95rem;
+    border: 2px solid var(--spsc-line);
+    border-radius: 14px;
+    background: #fcfbf8;
+    color: var(--spsc-black);
+    text-decoration: none;
+}
+
+.junior-child-card:hover,
+.junior-child-card:focus-visible {
+    border-color: var(--spsc-gold);
+}
+
+.junior-child-card__main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.junior-child-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+
+.junior-child-card__go {
+    color: var(--spsc-gold-deep);
+}
+
+.junior-contact-list {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.junior-contact-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    font-size: 0.92rem;
+}
+
+.junior-contact-list .mem-person__meta {
+    margin-left: auto;
+}
+
+/* Responsive ------------------------------------------------------------- */
+
+@media (max-width: 1080px) {
+    .mem-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mem-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mem-filters__actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 900px) {
+    .mem-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mem-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .mem-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .mem-dl > div {
+        grid-template-columns: 1fr;
+        gap: 0.1rem;
+    }
+
+    .junior-id-card {
+        grid-template-columns: 1fr;
+    }
+
+    .mem-consent__scope {
+        min-width: 0;
+        flex-basis: 100%;
+    }
+
+    .mem-head-actions {
+        width: 100%;
+    }
+}

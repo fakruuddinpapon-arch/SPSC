@@ -1,6 +1,6 @@
-{% load static brand %}
+{% load static brand i18n_ext %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang|default:'en' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
     {% block extra_css %}{% endblock %}
 </head>
 <body class="{% block body_class %}public-body{% endblock %}">
-    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <a class="skip-link" href="#main-content">{% tr "common.skip_to_content" %}</a>
     {% include "partials/public_header.html" %}
     <main id="main-content">
         {% block content %}{% endblock %}

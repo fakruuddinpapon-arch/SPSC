@@ -1,10 +1,11 @@
 {% extends "management/base.html" %}
+{% load i18n_ext %}
 
 {% block title %}{{ section.label }} | SPSC Management{% endblock %}
 
 {% block management_content %}
 <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <a href="{% url 'core:management' %}">Dashboard</a>
+    <a href="{% url 'core:management' %}">{% tr "common.dashboard" %}</a>
     <span aria-hidden="true">/</span>
     <span aria-current="page">{{ section.label }}</span>
 </nav>
@@ -16,7 +17,7 @@
     <p>{{ section.message }}</p>
     <p class="mgmt-placeholder__desc">{{ section.description }}</p>
     <a class="btn btn--outline-dark" href="{% url 'core:management' %}">
-        {% include "partials/icon.html" with name="arrow-left" %} Back to dashboard
+        {% include "partials/icon.html" with name="arrow-left" %} {% tr "common.back_to_dashboard" %}
     </a>
 </section>
 {% endblock %}

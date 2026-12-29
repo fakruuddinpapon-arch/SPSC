@@ -1,6 +1,6 @@
-{% load static brand %}
+{% load static brand i18n_ext %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang|default:'en' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,29 +8,38 @@
     <link rel="icon" type="image/svg+xml" href="{% brand_asset 'favicon' %}">
     <link rel="stylesheet" href="{% static 'css/spsc.css' %}">
     <link rel="stylesheet" href="{% static 'css/junior.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
 <body class="junior-body">
-    <a class="skip-link" href="#junior-main">Skip to content</a>
+    <a class="skip-link" href="#junior-main">{% tr "common.skip_to_content" %}</a>
     <header class="junior-header">
         <div class="junior-header__inner">
             <a class="junior-brand" href="{% url 'core:junior' %}">
                 <img src="{% brand_asset 'logo-primary' %}" width="48" height="48" alt="">
                 <span>
-                    <strong>SPSC Junior</strong>
-                    <small>Star Private Sporting Club</small>
+                    <strong>{% tr "junior.brand" %}</strong>
+                    <small>{% tr "brand.club_name" %}</small>
                 </span>
             </a>
-            <form method="post" action="{% url 'accounts:logout' %}" class="junior-logout-form">
-                {% csrf_token %}
-                <button type="submit" class="junior-exit junior-exit--button">Log out</button>
-            </form>
+            <div class="junior-header__actions">
+                {% include "partials/language_switch.html" with variant="dark" %}
+                <form method="post" action="{% url 'accounts:logout' %}" class="junior-logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="junior-exit junior-exit--button">{% tr "common.log_out" %}</button>
+                </form>
+            </div>
         </div>
     </header>
     <main id="junior-main" class="junior-main">
+        {% if messages %}
+        <div class="flash-stack" role="status">
+            {% for message in messages %}<p class="flash flash--{{ message.tags }}">{{ message }}</p>{% endfor %}
+        </div>
+        {% endif %}
         {% block junior_content %}{% endblock %}
     </main>
     <footer class="junior-footer">
-        <p>{% include "partials/icon.html" with name="shield" %} Your private information is always protected.</p>
+        <p>{% include "partials/icon.html" with name="shield" %} {% tr "junior.footer_privacy" %}</p>
     </footer>
 </body>
 </html>

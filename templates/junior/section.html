@@ -1,16 +1,17 @@
 {% extends "junior/base.html" %}
+{% load i18n_ext %}
 
 {% block title %}{{ section.title }} | SPSC Junior{% endblock %}
 
 {% block junior_content %}
 <a class="junior-back" href="{% url 'core:junior' %}">
     {% include "partials/icon.html" with name="arrow-left" %}
-    <span>Back to my home</span>
+    <span>{% tr "junior.back_home" %}</span>
 </a>
 
 <section class="junior-panel">
     <div class="junior-panel__icon">{% include "partials/icon.html" with name=section.icon %}</div>
-    <p class="junior-panel__eyebrow">SPSC Junior</p>
+    <p class="junior-panel__eyebrow">{% tr "junior.brand" %}</p>
     <h1>{{ section.title }}</h1>
     <p class="junior-panel__message">{{ section.message }}</p>
     <div class="junior-panel__note">
@@ -19,5 +20,5 @@
     </div>
 </section>
 
-<p class="junior-demo-note">Preview interface &mdash; no real member data is shown.</p>
+<p class="junior-demo-note">{% tr "junior.placeholder_note" %}</p>
 {% endblock %}

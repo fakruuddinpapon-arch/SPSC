@@ -1,0 +1,326 @@
+{% extends "management/base.html" %}
+{% load static i18n_ext %}
+
+{% block title %}{{ member.full_name }} | {% tr "mgmt.nav.members" %} | SPSC Management{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block management_content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'core:management' %}">{% tr "common.dashboard" %}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'members:list' %}">{% tr "mgmt.nav.members" %}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ member.full_name }}</span>
+</nav>
+
+<section class="mgmt-welcome mem-profile-head">
+    <div>
+        <p class="mgmt-kicker">{% tr "members.detail.kicker" %}</p>
+        <h2>
+            {{ member.full_name }}
+            {% if member.name_bn %}<span class="mem-name-bn" lang="bn">{{ member.name_bn }}</span>{% endif %}
+        </h2>
+        <p class="mem-id-line">
+            <span class="mem-id">{{ member.membership_id }}</span>
+            <span class="mem-badge mem-badge--cat">{% tr_choice member.membership_category "membership_category" %}</span>
+            <span class="mem-badge mem-badge--{{ member.status }}">{% tr_choice member.status "status" %}</span>
+            {% if member.is_minor %}<span class="mem-badge mem-badge--minor">{% tr "members.badge.minor" %}</span>{% endif %}
+        </p>
+    </div>
+    <div class="mem-head-actions">
+        {% if can_manage %}
+        <a class="btn btn--gold" href="{% url 'members:edit' member.pk %}">{% include "partials/icon.html" with name="edit" %} {% tr "members.detail.edit" %}</a>
+        {% endif %}
+        {% if can_change_status and next_statuses %}
+        <a class="btn btn--outline-dark" href="{% url 'members:status' member.pk %}">{% include "partials/icon.html" with name="check-circle" %} {% tr "members.detail.change_status" %}</a>
+        {% endif %}
+    </div>
+</section>
+
+<div class="mem-detail-grid">
+    <section class="mgmt-panel mem-card">
+        <h3 class="mem-card__title">{% include "partials/icon.html" with name="file-text" %} {% tr "members.detail.membership" %}</h3>
+        <dl class="mem-dl">
+            <div>
+                <dt>{% tr "members.field.membership_id" %}</dt>
+                <dd><span class="mem-id">{{ member.membership_id }}</span></dd>
+            </div>
+            <div>
+                <dt>{% tr "members.field.category" %}</dt>
+                <dd>{% tr_choice member.membership_category "membership_category" %}</dd>
+            </div>
+            <div>
+                <dt>{% tr "members.field.status" %}</dt>
+                <dd><span class="mem-badge mem-badge--{{ member.status }}">{% tr_choice member.status "status" %}</span></dd>
+            </div>
+            <div>
+                <dt>{% tr "members.field.joined_on" %}</dt>
+                <dd>{% if member.joined_on %}{{ member.joined_on|date:"j M Y" }}{% else %}{% tr "common.not_set" %}{% endif %}</dd>
+            </div>
+            <div>
+                <dt>{% tr "members.field.age_group" %}</dt>
+                <dd>{% tr_choice member.age_group "age_group" %}{% if member.age is not None %} &middot; {% tr "members.field.age_years" age=member.age %}{% endif %}</dd>
+            </div>
+        </dl>
+    </section>
+
+    {% if can_view_sensitive %}
+    <section class="mgmt-panel mem-card">
+        <h3 class="mem-card__title">{% include "partials/icon.html" with name="user" %} {% tr "members.detail.personal" %}</h3>
+        <dl class="mem-dl">
+            <div>
+                <dt>{% tr "members.field.date_of_birth" %}</dt>
+                <dd>{{ member.date_of_birth|date:"j M Y" }}</dd>
+            </div>
+            <div>
+                <dt>{% tr "members.field.phone" %}</dt>
+                <dd>{% if member.phone %}{{ member.phone }}{% else %}—{% endif %}</dd>
+            </div>
+            <div>
+                <dt>{% tr "members.field.address" %}</dt>
+                <dd>{% if member.address %}{{ member.address }}{% else %}—{% endif %}</dd>
+            </div>
+            <div>
+                <dt>{% tr "members.field.gender" %}</dt>
+                <dd>{% if member.gender %}{% tr_choice member.gender "gender" %}{% else %}{% tr "common.not_specified" %}{% endif %}</dd>
+            </div>
+            <div>
+                <dt>{% tr "members.field.blood_group" %}</dt>
+                <dd>{% if member.blood_group %}{% tr_choice member.blood_group "blood_group" %}{% else %}—{% endif %}</dd>
+            </div>
+            <div>
+                <dt>{% tr "members.field.login_account" %}</dt>
+                <dd>{% if member.user %}{{ member.user.username }}{% else %}{% tr "common.not_linked" %}{% endif %}</dd>
+            </div>
+        </dl>
+    </section>
+    {% endif %}
+
+    {% if can_view_notes %}
+    <section class="mgmt-panel mem-card mem-card--wide">
+        <h3 class="mem-card__title">{% include "partials/icon.html" with name="clipboard" %} {% tr "members.detail.notes" %}</h3>
+        {% if member.internal_notes %}
+        <p class="mem-notes">{{ member.internal_notes|linebreaksbr }}</p>
+        {% else %}
+        <p class="mem-muted">{% tr "members.notes.empty" %}</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if can_view_guardians %}
+    <section class="mgmt-panel mem-card mem-card--wide">
+        <div class="mem-card__head">
+            <h3 class="mem-card__title">{% include "partials/icon.html" with name="users" %} {% tr "members.detail.guardians" %}</h3>
+            {% if can_manage_guardians %}
+            <a class="btn btn--outline-dark btn--compact" href="{% url 'members:guardian_add' member.pk %}">{% include "partials/icon.html" with name="plus" %} {% tr "members.guardian.add" %}</a>
+            {% endif %}
+        </div>
+        {% if guardian_links %}
+        <ul class="mem-person-list">
+            {% for link in guardian_links %}
+            <li class="mem-person">
+                <div class="mem-person__main">
+                    <p class="mem-person__name">
+                        {{ link.guardian.full_name }}
+                        {% if link.guardian.name_bn %}<span class="mem-name-bn" lang="bn">{{ link.guardian.name_bn }}</span>{% endif %}
+                        <span class="mem-badge mem-badge--soft">{% tr_choice link.relationship "relationship" %}</span>
+                        {% if link.is_primary %}<span class="mem-badge mem-badge--gold">{% tr "members.guardian.primary" %}</span>{% endif %}
+                    </p>
+                    <p class="mem-person__meta">
+                        {% if link.guardian.phone %}<span>{% include "partials/icon.html" with name="phone" %} {{ link.guardian.phone }}</span>{% endif %}
+                        {% if link.guardian.alternate_phone %}<span>{{ link.guardian.alternate_phone }}</span>{% endif %}
+                        {% if link.guardian.email %}<span>{% include "partials/icon.html" with name="mail" %} {{ link.guardian.email }}</span>{% endif %}
+                        {% if link.guardian.user %}<span>{% include "partials/icon.html" with name="user-check" %} {{ link.guardian.user.username }}</span>{% endif %}
+                    </p>
+                    {% if link.relationship_note %}<p class="mem-person__note">{{ link.relationship_note }}</p>{% endif %}
+                </div>
+                {% if can_manage_guardians %}
+                <div class="mem-person__actions">
+                    <a class="btn btn--outline-dark btn--compact" href="{% url 'members:guardian_edit' member.pk link.pk %}">{% include "partials/icon.html" with name="edit" %} {% tr "common.edit" %}</a>
+                    <form method="post" action="{% url 'members:guardian_unlink' member.pk link.pk %}" class="mem-inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn--danger-outline btn--compact">{% tr "members.guardian.unlink" %}</button>
+                    </form>
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mem-muted">{% tr "members.guardian.empty" %}</p>
+        {% endif %}
+    </section>
+
+    <section class="mgmt-panel mem-card mem-card--wide">
+        <div class="mem-card__head">
+            <h3 class="mem-card__title">{% include "partials/icon.html" with name="phone" %} {% tr "members.detail.emergency" %}</h3>
+            {% if can_manage_guardians %}
+            <a class="btn btn--outline-dark btn--compact" href="{% url 'members:emergency_add' member.pk %}">{% include "partials/icon.html" with name="plus" %} {% tr "members.emergency.add" %}</a>
+            {% endif %}
+        </div>
+        {% if emergency_contacts %}
+        <ul class="mem-person-list">
+            {% for contact in emergency_contacts %}
+            <li class="mem-person">
+                <div class="mem-person__main">
+                    <p class="mem-person__name">
+                        {{ contact.name }}
+                        <span class="mem-badge mem-badge--soft">{{ contact.relationship }}</span>
+                        {% if contact.is_primary %}<span class="mem-badge mem-badge--gold">{% tr "members.emergency.primary" %}</span>{% endif %}
+                    </p>
+                    <p class="mem-person__meta">
+                        <span>{% include "partials/icon.html" with name="phone" %} {{ contact.phone }}</span>
+                        {% if contact.alternate_phone %}<span>{{ contact.alternate_phone }}</span>{% endif %}
+                    </p>
+                </div>
+                {% if can_manage_guardians %}
+                <div class="mem-person__actions">
+                    <form method="post" action="{% url 'members:emergency_remove' member.pk contact.pk %}" class="mem-inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn--danger-outline btn--compact">{% include "partials/icon.html" with name="trash" %} {% tr "common.remove" %}</button>
+                    </form>
+                </div>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mem-muted">{% tr "members.emergency.empty" %}</p>
+        {% endif %}
+    </section>
+
+    <section class="mgmt-panel mem-card mem-card--wide">
+        <div class="mem-card__head">
+            <h3 class="mem-card__title">{% include "partials/icon.html" with name="shield" %} {% tr "members.detail.consents" %}</h3>
+            {% if can_manage_consents %}
+            <a class="btn btn--outline-dark btn--compact" href="{% url 'members:consent_add' member.pk %}">{% include "partials/icon.html" with name="plus" %} {% tr "members.consent.add" %}</a>
+            {% endif %}
+        </div>
+        <p class="mem-card__hint">{% tr "members.consent.hint" %}</p>
+        <ul class="mem-consent-list">
+            {% for row in consent_rows %}
+            <li class="mem-consent">
+                <span class="mem-consent__scope">{% tr_choice row.scope "consent_scope" %}</span>
+                {% if row.consent %}
+                <span class="mem-badge mem-badge--consent-{{ row.consent.decision }}">{% tr_choice row.consent.decision "consent_decision" %}</span>
+                <span class="mem-consent__meta">{{ row.consent.guardian.full_name }} &middot; {{ row.consent.recorded_at|date:"j M Y" }} &middot; {{ row.consent.policy_version }}</span>
+                {% else %}
+                <span class="mem-badge mem-badge--muted">{% tr "common.not_recorded" %}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% if consent_history %}
+        <details class="mem-details">
+            <summary>{% tr "members.consent.history" %}</summary>
+            <div class="mem-table-wrap">
+                <table class="mem-table mem-table--compact">
+                    <thead>
+                        <tr>
+                            <th scope="col">{% tr "members.consent.history_date" %}</th>
+                            <th scope="col">{% tr "members.consent.scope" %}</th>
+                            <th scope="col">{% tr "members.consent.decision" %}</th>
+                            <th scope="col">{% tr "members.consent.guardian" %}</th>
+                            <th scope="col">{% tr "members.consent.method" %}</th>
+                            <th scope="col">{% tr "members.consent.current" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for consent in consent_history %}
+                        <tr>
+                            <td>{{ consent.recorded_at|date:"j M Y" }}</td>
+                            <td>{% tr_choice consent.scope "consent_scope" %}</td>
+                            <td>{% tr_choice consent.decision "consent_decision" %}</td>
+                            <td>{{ consent.guardian.full_name }}</td>
+                            <td>{% tr_choice consent.method "consent_method" %}</td>
+                            <td>{% if consent.is_current %}{% tr "common.yes" %}{% else %}—{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if can_view_sensitive %}
+    <section class="mgmt-panel mem-card mem-card--wide">
+        <div class="mem-card__head">
+            <h3 class="mem-card__title">{% include "partials/icon.html" with name="lock" %} {% tr "members.detail.documents" %}</h3>
+            {% if can_manage_documents %}
+            <a class="btn btn--outline-dark btn--compact" href="{% url 'members:document_upload' member.pk %}">{% include "partials/icon.html" with name="upload" %} {% tr "members.documents.upload" %}</a>
+            {% endif %}
+        </div>
+        <p class="mem-card__hint">{% include "partials/icon.html" with name="shield" %} {% tr "members.documents.hint" %}</p>
+        {% if documents %}
+        <ul class="mem-doc-list">
+            {% for doc in documents %}
+            <li class="mem-doc">
+                <div class="mem-doc__main">
+                    <p class="mem-doc__title">
+                        {% tr_choice doc.document_type "document_type" %}
+                        {% if doc.label %}<span class="mem-doc__label">&mdash; {{ doc.label }}</span>{% endif %}
+                        {% if doc.is_verified %}
+                        <span class="mem-badge mem-badge--active">{% tr "members.documents.verified_badge" %}</span>
+                        {% else %}
+                        <span class="mem-badge mem-badge--pending">{% tr "members.documents.unverified_badge" %}</span>
+                        {% endif %}
+                    </p>
+                    <p class="mem-person__meta">
+                        <span>{% if doc.uploaded_by %}{{ doc.uploaded_by.display_name }}{% else %}—{% endif %} &middot; {{ doc.uploaded_at|date:"j M Y" }}</span>
+                        {% if doc.is_verified and doc.verified_by %}<span>{% tr "members.documents.verified_by" %} {{ doc.verified_by.display_name }}</span>{% endif %}
+                        {% if doc.verification_note %}<span>{{ doc.verification_note }}</span>{% endif %}
+                    </p>
+                </div>
+                <div class="mem-doc__actions">
+                    <a class="btn btn--outline-dark btn--compact" href="{% url 'members:document_download' member.pk doc.pk %}">{% include "partials/icon.html" with name="download" %} {% tr "members.documents.download" %}</a>
+                    {% if can_verify_documents and not doc.is_verified %}
+                    <form method="post" action="{% url 'members:document_verify' member.pk doc.pk %}" class="mem-inline-form mem-verify-form">
+                        {% csrf_token %}
+                        <input class="form-input mem-input--sm" type="text" name="note" maxlength="255" placeholder="{% tr 'members.documents.verify_note_ph' %}" aria-label="{% tr 'members.document.verification_note' %}">
+                        <button class="btn btn--outline-dark btn--compact" type="submit">{% include "partials/icon.html" with name="check" %} {% tr "members.documents.verify" %}</button>
+                    </form>
+                    {% endif %}
+                    {% if can_delete_documents %}
+                    <form method="post" action="{% url 'members:document_delete' member.pk doc.pk %}" class="mem-inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn--danger-outline btn--compact">{% include "partials/icon.html" with name="trash" %} {% tr "members.documents.delete" %}</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mem-muted">{% tr "members.documents.empty" %}</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    {% if can_view_audit %}
+    <section class="mgmt-panel mem-card mem-card--wide">
+        <div class="mem-card__head">
+            <h3 class="mem-card__title">{% include "partials/icon.html" with name="clock" %} {% tr "members.detail.recent_activity" %}</h3>
+            <a class="btn btn--outline-dark btn--compact" href="{% url 'members:audit' member.pk %}">{% tr "members.detail.full_audit" %}</a>
+        </div>
+        <ul class="mem-audit-list">
+            {% for event in recent_events %}
+            <li>
+                <span class="mem-audit__action">{% tr_choice event.action "audit_action" %}</span>
+                <span class="mem-muted">{{ event.created_at|date:"j M Y H:i" }}{% if event.actor %} &middot; {{ event.actor.display_name }}{% endif %}</span>
+                {% if event.metadata_text != "—" %}<span class="mem-audit__meta">{{ event.metadata_text }}</span>{% endif %}
+            </li>
+            {% empty %}
+            <li class="mem-muted">{% tr "members.audit.empty" %}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+</div>
+
+<p class="mem-back-row">
+    <a class="btn btn--outline-dark btn--compact" href="{% url 'members:list' %}">{% include "partials/icon.html" with name="arrow-left" %} {% tr "members.detail.back_to_list" %}</a>
+</p>
+{% endblock %}

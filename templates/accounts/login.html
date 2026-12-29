@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load static brand %}
+{% load static brand i18n_ext %}
 
-{% block title %}Log in | Star Private Sporting Club{% endblock %}
+{% block title %}{% tr "login.title" %}{% endblock %}
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/public.css' %}">
 <link rel="stylesheet" href="{% static 'css/auth.css' %}">
@@ -12,14 +12,15 @@
 <section class="login-section">
     <div class="container login-wrap">
         <div class="login-card">
+            <div class="login-card__lang">{% include "partials/language_switch.html" %}</div>
             <img class="login-card__mark" src="{% brand_asset 'logo-primary' %}" width="84" height="84" alt="">
-            <p class="eyebrow">Member &amp; Staff Access</p>
-            <h1>Welcome back</h1>
-            <p class="login-card__lead">Sign in to open your SPSC space.</p>
+            <p class="eyebrow">{% tr "login.eyebrow" %}</p>
+            <h1>{% tr "login.heading" %}</h1>
+            <p class="login-card__lead">{% tr "login.lead" %}</p>
 
             {% if login_locked %}
             <div class="form-alert" role="alert">
-                <p>Too many failed login attempts. Please wait a few minutes and try again.</p>
+                <p>{% tr "login.locked" %}</p>
             </div>
             {% elif form.non_field_errors %}
             <div class="form-alert" role="alert">
@@ -31,23 +32,23 @@
                 {% csrf_token %}
                 {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
                 <div class="form-field">
-                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    <label for="{{ form.username.id_for_label }}">{% tr "login.username" %}</label>
                     {{ form.username }}
                     {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
                 </div>
                 <div class="form-field">
-                    <label for="{{ form.password.id_for_label }}">Password</label>
+                    <label for="{{ form.password.id_for_label }}">{% tr "login.password" %}</label>
                     {{ form.password }}
                     {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
                 </div>
-                <button class="btn btn--gold btn--large btn--block" type="submit">Log in</button>
+                <button class="btn btn--gold btn--large btn--block" type="submit">{% tr "login.submit" %}</button>
             </form>
 
             <p class="login-card__note">
                 {% include "partials/icon.html" with name="shield" %}
-                <span>Never share your password. Children should ask a guardian for help.</span>
+                <span>{% tr "login.note" %}</span>
             </p>
-            <p class="login-card__back"><a href="{% url 'core:home' %}">&larr; Back to homepage</a></p>
+            <p class="login-card__back"><a href="{% url 'core:home' %}">&larr; {% tr "common.back_to_home" %}</a></p>
         </div>
     </div>
 </section>

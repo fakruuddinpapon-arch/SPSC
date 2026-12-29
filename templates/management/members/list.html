@@ -1,0 +1,158 @@
+{% extends "management/base.html" %}
+{% load static i18n_ext %}
+
+{% block title %}{% tr "members.list.title" %} | SPSC Management{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block management_content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'core:management' %}">{% tr "common.dashboard" %}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{% tr "mgmt.nav.members" %}</span>
+</nav>
+
+<section class="mgmt-welcome">
+    <div>
+        <p class="mgmt-kicker">{% tr "members.list.kicker" %}</p>
+        <h2>{% tr "members.list.heading" %}</h2>
+        <p>{% tr "members.list.lead" %}</p>
+    </div>
+    <div class="mem-head-actions">
+        <span class="phase-pill">{{ phase }}</span>
+        {% if can_manage %}
+        <a class="btn btn--gold" href="{% url 'members:create' %}">{% include "partials/icon.html" with name="plus" %} {% tr "members.list.add" %}</a>
+        {% endif %}
+    </div>
+</section>
+
+<section class="mem-stats" aria-label="{% tr 'members.stats.aria' %}">
+    <article class="mem-stat">
+        <span class="mem-stat__label">{% tr "members.stats.total" %}</span>
+        <strong class="mem-stat__value">{{ stats.total }}</strong>
+    </article>
+    <article class="mem-stat">
+        <span class="mem-stat__label">{% tr "members.stats.active" %}</span>
+        <strong class="mem-stat__value">{{ stats.active }}</strong>
+    </article>
+    <article class="mem-stat">
+        <span class="mem-stat__label">{% tr "members.stats.pending" %}</span>
+        <strong class="mem-stat__value">{{ stats.pending }}</strong>
+    </article>
+    <article class="mem-stat">
+        <span class="mem-stat__label">{% tr "members.stats.minors" %}</span>
+        <strong class="mem-stat__value">{{ stats.minors }}</strong>
+    </article>
+</section>
+
+<section class="mgmt-panel mem-list-panel">
+    <form method="get" class="mem-filters" role="search">
+        <div class="form-field mem-filters__search">
+            <label for="mem-q">{% tr "members.filters.search" %}</label>
+            <input class="form-input" id="mem-q" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="{% tr 'members.filters.search_ph' %}">
+        </div>
+        <div class="form-field">
+            <label for="mem-status">{% tr "members.filters.status" %}</label>
+            <select class="form-input" id="mem-status" name="status">
+                <option value="">{% tr "members.filters.all" %}</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}"{% if value == status_filter %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="mem-category">{% tr "members.filters.category" %}</label>
+            <select class="form-input" id="mem-category" name="category">
+                <option value="">{% tr "members.filters.all" %}</option>
+                {% for value, label in category_choices %}
+                <option value="{{ value }}"{% if value == category_filter %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="mem-age-group">{% tr "members.filters.age_group" %}</label>
+            <select class="form-input" id="mem-age-group" name="age_group">
+                <option value="">{% tr "members.filters.all" %}</option>
+                {% for value, label in age_group_choices %}
+                <option value="{{ value }}"{% if value == age_group_filter %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mem-filters__actions">
+            <button class="btn btn--dark" type="submit">{% tr "members.filters.apply" %}</button>
+            {% if filters_active %}
+            <a class="btn btn--outline-dark" href="{% url 'members:list' %}">{% tr "members.filters.clear" %}</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% if members %}
+    <p class="mem-result-count">{% tr "members.list.result_count" count=total_results %}</p>
+    <div class="mem-table-wrap">
+        <table class="mem-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% tr "members.column.member" %}</th>
+                    <th scope="col">{% tr "members.column.category" %}</th>
+                    <th scope="col">{% tr "members.column.age_group" %}</th>
+                    <th scope="col">{% tr "members.column.status" %}</th>
+                    <th scope="col">{% tr "members.column.joined" %}</th>
+                    <th scope="col"><span class="sr-only">{% tr "members.column.actions" %}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for member in members %}
+                <tr>
+                    <td>
+                        <a class="mem-name-link" href="{% url 'members:detail' member.pk %}">{{ member.full_name }}</a>
+                        {% if member.name_bn %}<span class="mem-name-bn" lang="bn">{{ member.name_bn }}</span>{% endif %}
+                        <span class="mem-id">{{ member.membership_id }}</span>
+                    </td>
+                    <td>{% tr_choice member.membership_category "membership_category" %}</td>
+                    <td>
+                        {% tr_choice member.age_group "age_group" %}
+                        {% if member.is_minor %}<span class="mem-badge mem-badge--minor">{% tr "members.badge.minor" %}</span>{% endif %}
+                    </td>
+                    <td><span class="mem-badge mem-badge--{{ member.status }}">{% tr_choice member.status "status" %}</span></td>
+                    <td>{% if member.joined_on %}{{ member.joined_on|date:"j M Y" }}{% else %}—{% endif %}</td>
+                    <td class="mem-cell-actions">
+                        <a class="mem-icon-btn" href="{% url 'members:detail' member.pk %}" title="{% tr 'common.view' %}" aria-label="{% tr 'common.view' %} {{ member.full_name }}">{% include "partials/icon.html" with name="eye" %}</a>
+                        {% if can_manage %}
+                        <a class="mem-icon-btn" href="{% url 'members:edit' member.pk %}" title="{% tr 'common.edit' %}" aria-label="{% tr 'common.edit' %} {{ member.full_name }}">{% include "partials/icon.html" with name="edit" %}</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="mem-pagination" aria-label="{% tr 'members.list.pagination' %}">
+        {% if page_obj.has_previous %}
+        <a class="mem-page-btn" href="?{% querystring page=page_obj.previous_page_number %}">{% include "partials/icon.html" with name="chevron-left" %} {% tr "members.list.prev" %}</a>
+        {% endif %}
+        <span class="mem-page-info">{% tr "members.list.page_of" page=page_obj.number total=page_obj.paginator.num_pages %}</span>
+        {% if page_obj.has_next %}
+        <a class="mem-page-btn" href="?{% querystring page=page_obj.next_page_number %}">{% tr "members.list.next" %} {% include "partials/icon.html" with name="chevron-right" %}</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="mem-empty">
+        <span class="mem-empty__icon">{% include "partials/icon.html" with name="users" %}</span>
+        {% if filters_active %}
+        <h3>{% tr "members.list.empty_filtered_title" %}</h3>
+        <p>{% tr "members.list.empty_filtered_body" %}</p>
+        <a class="btn btn--outline-dark" href="{% url 'members:list' %}">{% tr "members.filters.clear" %}</a>
+        {% else %}
+        <h3>{% tr "members.list.empty_title" %}</h3>
+        <p>{% tr "members.list.empty_body" %}</p>
+        {% if can_manage %}
+        <a class="btn btn--gold" href="{% url 'members:create' %}">{% include "partials/icon.html" with name="plus" %} {% tr "members.list.add" %}</a>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

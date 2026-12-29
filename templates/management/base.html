@@ -1,6 +1,6 @@
-{% load static brand %}
+{% load static brand i18n_ext %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang|default:'en' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,25 +8,26 @@
     <link rel="icon" type="image/svg+xml" href="{% brand_asset 'favicon' %}">
     <link rel="stylesheet" href="{% static 'css/spsc.css' %}">
     <link rel="stylesheet" href="{% static 'css/management.css' %}">
+    {% block extra_css %}{% endblock %}
 </head>
 <body class="mgmt-body">
-    <a class="skip-link" href="#mgmt-main">Skip to main content</a>
+    <a class="skip-link" href="#mgmt-main">{% tr "common.skip_to_content" %}</a>
     <div class="mgmt-layout">
         <div class="mgmt-overlay" data-drawer-close hidden></div>
-        <aside id="mgmt-sidebar" class="mgmt-sidebar" aria-label="Management navigation">
+        <aside id="mgmt-sidebar" class="mgmt-sidebar" aria-label="{% tr 'mgmt.base.nav_label' %}">
             <div class="mgmt-sidebar__brand">
                 <a class="mgmt-brand" href="{% url 'core:management' %}">
                     <img src="{% brand_asset 'logo-primary' %}" width="44" height="44" alt="">
                     <span>
                         <strong>SPSC</strong>
-                        <small>Management Suite</small>
+                        <small>{% tr "mgmt.base.suite" %}</small>
                     </span>
                 </a>
-                <button type="button" class="mgmt-sidebar__close" data-drawer-close aria-label="Close menu">
+                <button type="button" class="mgmt-sidebar__close" data-drawer-close aria-label="{% tr 'mgmt.base.close_menu' %}">
                     {% include "partials/icon.html" with name="close" %}
                 </button>
             </div>
-            <nav class="mgmt-nav" aria-label="Management sections">
+            <nav class="mgmt-nav" aria-label="{% tr 'mgmt.base.sections_label' %}">
                 {% for group in nav_groups %}
                 <p class="mgmt-nav__label">{{ group.label }}</p>
                 <ul>
@@ -43,43 +44,50 @@
                 {% endfor %}
             </nav>
             <div class="mgmt-sidebar__footer">
+                {% include "partials/language_switch.html" with variant="dark" %}
                 <form method="post" action="{% url 'accounts:logout' %}" class="mgmt-logout-form">
                     {% csrf_token %}
                     <button type="submit" class="mgmt-nav__link mgmt-logout-btn">
                         {% include "partials/icon.html" with name="log-out" %}
-                        <span>Log out</span>
+                        <span>{% tr "common.log_out" %}</span>
                     </button>
                 </form>
                 <a href="{% url 'core:home' %}" class="mgmt-sidebar__home">
                     {% include "partials/icon.html" with name="arrow-left" %}
-                    <span>Back to club website</span>
+                    <span>{% tr "common.back_to_website" %}</span>
                 </a>
-                <p>Interface preview &middot; demo data only</p>
+                <p>{% tr "mgmt.base.footer_note" %}</p>
             </div>
         </aside>
         <div class="mgmt-main">
             <header class="mgmt-topbar">
                 <button type="button" class="mgmt-menu-btn" data-drawer-toggle aria-controls="mgmt-sidebar" aria-expanded="false">
                     {% include "partials/icon.html" with name="menu" %}
-                    <span class="sr-only">Open navigation</span>
+                    <span class="sr-only">{% tr "mgmt.base.open_nav" %}</span>
                 </button>
                 <div class="mgmt-topbar__title">
-                    <span class="mgmt-topbar__eyebrow">SPSC Management</span>
+                    <span class="mgmt-topbar__eyebrow">{% tr "mgmt.base.eyebrow" %}</span>
                     <span class="mgmt-topbar__page">{{ page_title }}</span>
                 </div>
                 <div class="mgmt-user">
                     <span class="mgmt-user__avatar" aria-hidden="true">{{ request.user.initials }}</span>
                     <span class="mgmt-user__text">
                         <strong>{{ request.user.display_name }}</strong>
-                        <small>{{ request.user.get_role_display }}</small>
+                        <small>{% tr_choice request.user.role "role" %}</small>
                     </span>
                 </div>
             </header>
             <main id="mgmt-main" class="mgmt-content">
+                {% if messages %}
+                <div class="flash-stack" role="status">
+                    {% for message in messages %}<p class="flash flash--{{ message.tags }}">{{ message }}</p>{% endfor %}
+                </div>
+                {% endif %}
                 {% block management_content %}{% endblock %}
             </main>
         </div>
     </div>
     <script src="{% static 'js/management.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

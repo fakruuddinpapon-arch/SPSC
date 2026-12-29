@@ -1,28 +1,29 @@
-{% load brand %}
+{% load brand i18n_ext %}
 <header class="site-header">
     <div class="container site-header__inner">
         <a class="brand-lockup" href="{% url 'core:home' %}">
             <img class="brand-lockup__mark" src="{% brand_asset 'logo-primary' %}" width="48" height="48" alt="">
             <span class="brand-lockup__text">
-                <span class="brand-lockup__name">Star Private Sporting Club</span>
-                <span class="brand-lockup__sub">Austagram, Kishoreganj &middot; Est. 2024</span>
+                <span class="brand-lockup__name">{% tr "brand.club_name" %}</span>
+                <span class="brand-lockup__sub">{% tr "brand.sub" %}</span>
             </span>
         </a>
-        <nav class="site-nav" aria-label="Main navigation">
-            <a href="{% url 'core:home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Home</a>
-            <a href="{% url 'core:junior' %}">SPSC Junior</a>
+        <nav class="site-nav" aria-label="{% tr 'nav.main_label' %}">
+            <a href="{% url 'core:home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>{% tr "nav.home" %}</a>
+            <a href="{% url 'core:junior' %}">{% tr "nav.junior" %}</a>
             {% if not is_junior_user %}
-            <a href="{% url 'core:management' %}">SPSC Management</a>
+            <a href="{% url 'core:management' %}">{% tr "nav.management" %}</a>
             {% endif %}
-            <a href="{% url 'core:home' %}#legacy">Legacy</a>
+            <a href="{% url 'core:home' %}#legacy">{% tr "nav.legacy" %}</a>
+            {% include "partials/language_switch.html" with variant="dark" %}
             {% if user.is_authenticated %}
             <span class="site-nav__user">{{ user.display_name }}</span>
             <form method="post" action="{% url 'accounts:logout' %}" class="site-nav__form">
                 {% csrf_token %}
-                <button type="submit" class="site-nav__btn">Log out</button>
+                <button type="submit" class="site-nav__btn">{% tr "common.log_out" %}</button>
             </form>
             {% else %}
-            <a class="site-nav__login" href="{% url 'accounts:login' %}">Log in</a>
+            <a class="site-nav__login" href="{% url 'accounts:login' %}">{% tr "common.log_in" %}</a>
             {% endif %}
         </nav>
     </div>

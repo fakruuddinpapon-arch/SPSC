@@ -1,0 +1,99 @@
+{% extends "junior/base.html" %}
+{% load static i18n_ext %}
+
+{% block title %}{{ child.full_name }} | SPSC Junior{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block junior_content %}
+<a class="junior-back" href="{% url 'members:junior_profile' %}">
+    {% include "partials/icon.html" with name="arrow-left" %}
+    <span>{% tr "junior.child.back" %}</span>
+</a>
+
+<section class="junior-panel">
+    <div class="junior-panel__icon">{% include "partials/icon.html" with name="user" %}</div>
+    <p class="junior-panel__eyebrow">{% tr "junior.child.eyebrow" %}</p>
+    <h1>{{ child.full_name }}{% if child.name_bn %} <span class="mem-name-bn" lang="bn">{{ child.name_bn }}</span>{% endif %}</h1>
+    <p class="junior-panel__message">{% tr "junior.child.lead" %}</p>
+
+    <dl class="junior-id-card">
+        <div>
+            <dt>{% tr "junior.field.membership_id" %}</dt>
+            <dd><span class="mem-id">{{ child.membership_id }}</span></dd>
+        </div>
+        <div>
+            <dt>{% tr "junior.field.category" %}</dt>
+            <dd>{% tr_choice child.membership_category "membership_category" %}</dd>
+        </div>
+        <div>
+            <dt>{% tr "junior.field.status" %}</dt>
+            <dd><span class="mem-badge mem-badge--{{ child.status }}">{% tr_choice child.status "status" %}</span></dd>
+        </div>
+        <div>
+            <dt>{% tr "junior.field.age_group" %}</dt>
+            <dd>{% tr_choice child.age_group "age_group" %}</dd>
+        </div>
+        <div>
+            <dt>{% tr "junior.field.joined_on" %}</dt>
+            <dd>{% if child.joined_on %}{{ child.joined_on|date:"j M Y" }}{% else %}{% tr "common.not_set" %}{% endif %}</dd>
+        </div>
+    </dl>
+
+    {% if guardian_links %}
+    <div class="junior-subcard">
+        <h2>{% tr "junior.child.guardians_title" %}</h2>
+        <ul class="junior-contact-list">
+            {% for link in guardian_links %}
+            <li>
+                <strong>{{ link.guardian.full_name }}</strong>
+                <span class="mem-badge mem-badge--soft">{% tr_choice link.relationship "relationship" %}</span>
+                {% if link.is_primary %}<span class="mem-badge mem-badge--gold">{% tr "members.guardian.primary" %}</span>{% endif %}
+                {% if link.guardian.phone %}<span class="mem-person__meta">{{ link.guardian.phone }}</span>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    {% if emergency_contacts %}
+    <div class="junior-subcard">
+        <h2>{% tr "junior.child.emergency_title" %}</h2>
+        <ul class="junior-contact-list">
+            {% for contact in emergency_contacts %}
+            <li>
+                <strong>{{ contact.name }}</strong>
+                <span class="mem-badge mem-badge--soft">{{ contact.relationship }}</span>
+                {% if contact.is_primary %}<span class="mem-badge mem-badge--gold">{% tr "members.emergency.primary" %}</span>{% endif %}
+                <span class="mem-person__meta">{{ contact.phone }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="junior-subcard">
+        <h2>{% tr "junior.child.consents_title" %}</h2>
+        <p class="mem-muted">{% tr "junior.child.consents_lead" %}</p>
+        <ul class="mem-consent-list">
+            {% for row in consent_rows %}
+            <li class="mem-consent">
+                <span class="mem-consent__scope">{% tr_choice row.scope "consent_scope" %}</span>
+                {% if row.consent %}
+                <span class="mem-badge mem-badge--consent-{{ row.consent.decision }}">{% tr_choice row.consent.decision "consent_decision" %}</span>
+                <span class="mem-consent__meta">{{ row.consent.recorded_at|date:"j M Y" }} &middot; {% tr_choice row.consent.method "consent_method" %}</span>
+                {% if row.consent.note %}<span class="mem-consent__note">{{ row.consent.note }}</span>{% endif %}
+                {% else %}
+                <span class="mem-badge mem-badge--muted">{% tr "common.not_recorded" %}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="junior-panel__note">
+        {% include "partials/icon.html" with name="shield" %}
+        <span>{% tr "junior.child.note" %}</span>
+    </div>
+</section>
+{% endblock %}

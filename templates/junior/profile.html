@@ -1,0 +1,77 @@
+{% extends "junior/base.html" %}
+{% load static i18n_ext %}
+
+{% block title %}{% tr "junior.profile.title" %} | SPSC Junior{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block junior_content %}
+<a class="junior-back" href="{% url 'core:junior' %}">
+    {% include "partials/icon.html" with name="arrow-left" %}
+    <span>{% tr "junior.back_home" %}</span>
+</a>
+
+<section class="junior-panel">
+    <div class="junior-panel__icon">{% include "partials/icon.html" with name="user" %}</div>
+    <p class="junior-panel__eyebrow">{% tr "junior.profile.eyebrow" %}</p>
+    <h1>{% tr "junior.profile.title" %}</h1>
+
+    {% if member_profile %}
+    <p class="junior-panel__message">{% tr "junior.profile.lead" name=member_profile.full_name %}</p>
+    <dl class="junior-id-card">
+        <div>
+            <dt>{% tr "junior.field.full_name" %}</dt>
+            <dd>{{ member_profile.full_name }}{% if member_profile.name_bn %} <span lang="bn">{{ member_profile.name_bn }}</span>{% endif %}</dd>
+        </div>
+        <div>
+            <dt>{% tr "junior.field.membership_id" %}</dt>
+            <dd><span class="mem-id">{{ member_profile.membership_id }}</span></dd>
+        </div>
+        <div>
+            <dt>{% tr "junior.field.category" %}</dt>
+            <dd>{% tr_choice member_profile.membership_category "membership_category" %}</dd>
+        </div>
+        <div>
+            <dt>{% tr "junior.field.status" %}</dt>
+            <dd><span class="mem-badge mem-badge--{{ member_profile.status }}">{% tr_choice member_profile.status "status" %}</span></dd>
+        </div>
+        <div>
+            <dt>{% tr "junior.field.age_group" %}</dt>
+            <dd>{% tr_choice member_profile.age_group "age_group" %}</dd>
+        </div>
+        <div>
+            <dt>{% tr "junior.field.joined_on" %}</dt>
+            <dd>{% if member_profile.joined_on %}{{ member_profile.joined_on|date:"j M Y" }}{% else %}{% tr "common.not_set" %}{% endif %}</dd>
+        </div>
+    </dl>
+
+    {% if member_profile.is_minor and guardian_contacts %}
+    <div class="junior-subcard">
+        <h2>{% tr "junior.profile.guardians_title" %}</h2>
+        <ul class="junior-contact-list">
+            {% for link in guardian_contacts %}
+            <li>
+                <strong>{{ link.guardian.full_name }}</strong>
+                <span class="mem-badge mem-badge--soft">{% tr_choice link.relationship "relationship" %}</span>
+                {% if link.guardian.phone %}<span class="mem-person__meta"><span class="sr-only">{% tr "junior.field.phone" %}: </span>{{ link.guardian.phone }}</span>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="junior-panel__note">
+        {% include "partials/icon.html" with name="shield" %}
+        <span>{% tr "junior.profile.note_member" %}</span>
+    </div>
+    {% else %}
+    <p class="junior-panel__message">{% tr "junior.profile.not_linked" %}</p>
+    <div class="junior-panel__note">
+        {% include "partials/icon.html" with name="shield" %}
+        <span>{% tr "junior.profile.not_linked_note" %}</span>
+    </div>
+    {% endif %}
+</section>
+
+<p class="junior-demo-note">{% tr "junior.private_note" %}</p>
+{% endblock %}

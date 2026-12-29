@@ -1,0 +1,67 @@
+{% extends "management/base.html" %}
+{% load static i18n_ext %}
+
+{% block title %}{{ form_title }} | SPSC Management{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block management_content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'core:management' %}">{% tr "common.dashboard" %}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'members:list' %}">{% tr "mgmt.nav.members" %}</a>
+    <span aria-hidden="true">/</span>
+    {% if member %}
+    <a href="{% url 'members:detail' member.pk %}">{{ member.full_name }}</a>
+    <span aria-hidden="true">/</span>
+    {% endif %}
+    <span aria-current="page">{{ form_title }}</span>
+</nav>
+
+<section class="mgmt-panel mem-form-panel">
+    <div class="mgmt-panel__head">
+        <h2>{{ form_title }}</h2>
+        <p>{{ form_lead }}</p>
+    </div>
+
+    {% if show_blockers and blockers %}
+    <div class="mem-callout mem-callout--warning">
+        <p class="mem-callout__title">{% include "partials/icon.html" with name="alert-triangle" %} {% tr "members.status.blockers_title" %}</p>
+        <ul class="mem-callout__list">
+            {% for blocker in blockers %}<li>{{ blocker }}</li>{% endfor %}
+        </ul>
+        <p class="mem-callout__hint">{% tr "members.status.blockers_hint" %}</p>
+    </div>
+    {% endif %}
+
+    {% if no_transitions %}
+    <div class="form-alert" role="status">
+        <p>{% tr "members.status.no_transitions" %}</p>
+    </div>
+    {% endif %}
+
+    {% if form %}
+    {% if form.non_field_errors %}
+    <div class="form-alert" role="alert">
+        {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+    </div>
+    {% endif %}
+    <form method="post"{% if form_enctype %} enctype="{{ form_enctype }}"{% endif %} class="mem-form" novalidate>
+        {% csrf_token %}
+        <div class="mem-form-grid">
+            {% for field in form %}
+            {% include "management/members/_field.html" with field=field %}
+            {% endfor %}
+        </div>
+        <div class="mem-form-actions">
+            <button class="btn btn--gold" type="submit">{% if submit_label %}{{ submit_label }}{% else %}{% tr "common.save" %}{% endif %}</button>
+            <a class="btn btn--outline-dark" href="{{ cancel_url }}">{% tr "common.cancel" %}</a>
+        </div>
+    </form>
+    {% else %}
+    <p class="mem-form-actions">
+        <a class="btn btn--outline-dark" href="{{ cancel_url }}">{% include "partials/icon.html" with name="arrow-left" %} {% tr "common.back" %}</a>
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

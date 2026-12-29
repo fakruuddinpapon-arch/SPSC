@@ -1,0 +1,76 @@
+{% extends "management/base.html" %}
+{% load static i18n_ext %}
+
+{% block title %}{% tr "members.audit.title" %} | SPSC Management{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block management_content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{% url 'core:management' %}">{% tr "common.dashboard" %}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'members:list' %}">{% tr "mgmt.nav.members" %}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'members:detail' member.pk %}">{{ member.full_name }}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{% tr "members.audit.heading" %}</span>
+</nav>
+
+<section class="mgmt-welcome">
+    <div>
+        <p class="mgmt-kicker">{% tr "members.audit.kicker" %}</p>
+        <h2>{% tr "members.audit.heading" %}</h2>
+        <p>{% tr "members.audit.lead" name=member.full_name %}</p>
+    </div>
+    <div class="mem-head-actions">
+        <span class="mem-id">{{ member.membership_id }}</span>
+        <a class="btn btn--outline-dark btn--compact" href="{% url 'members:detail' member.pk %}">{% include "partials/icon.html" with name="arrow-left" %} {% tr "members.detail.back_to_profile" %}</a>
+    </div>
+</section>
+
+<section class="mgmt-panel mem-list-panel">
+    <div class="mem-callout mem-callout--info">
+        <p class="mem-callout__title">{% include "partials/icon.html" with name="lock" %} {% tr "members.audit.append_only_title" %}</p>
+        <p class="mem-callout__hint">{% tr "members.audit.append_only_body" %}</p>
+    </div>
+
+    {% if page_obj %}
+    <div class="mem-table-wrap">
+        <table class="mem-table">
+            <thead>
+                <tr>
+                    <th scope="col">{% tr "members.audit.column.date" %}</th>
+                    <th scope="col">{% tr "members.audit.column.action" %}</th>
+                    <th scope="col">{% tr "members.audit.column.actor" %}</th>
+                    <th scope="col">{% tr "members.audit.column.details" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in page_obj %}
+                <tr>
+                    <td class="mem-nowrap">{{ event.created_at|date:"j M Y H:i" }}</td>
+                    <td><span class="mem-badge mem-badge--soft">{% tr_choice event.action "audit_action" %}</span></td>
+                    <td>{% if event.actor %}{{ event.actor.display_name }}{% else %}—{% endif %}</td>
+                    <td class="mem-audit__meta">{{ event.metadata_text }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="mem-pagination" aria-label="{% tr 'members.list.pagination' %}">
+        {% if page_obj.has_previous %}
+        <a class="mem-page-btn" href="?{% querystring page=page_obj.previous_page_number %}">{% include "partials/icon.html" with name="chevron-left" %} {% tr "members.list.prev" %}</a>
+        {% endif %}
+        <span class="mem-page-info">{% tr "members.list.page_of" page=page_obj.number total=page_obj.paginator.num_pages %}</span>
+        {% if page_obj.has_next %}
+        <a class="mem-page-btn" href="?{% querystring page=page_obj.next_page_number %}">{% tr "members.list.next" %} {% include "partials/icon.html" with name="chevron-right" %}</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <p class="mem-muted">{% tr "members.audit.empty" %}</p>
+    {% endif %}
+</section>
+{% endblock %}

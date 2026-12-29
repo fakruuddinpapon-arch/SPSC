@@ -1,0 +1,7 @@
+{% load i18n_ext %}
+<form method="post" action="{% url 'core:set_language' %}" class="lang-switch{% if variant %} lang-switch--{{ variant }}{% endif %}" aria-label="{% tr 'common.language' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" name="language" value="en" class="lang-switch__btn{% if lang == 'en' %} is-active{% endif %}" lang="en"{% if lang == 'en' %} aria-current="true"{% endif %}>English</button>
+    <button type="submit" name="language" value="bn" class="lang-switch__btn{% if lang == 'bn' %} is-active{% endif %}" lang="bn"{% if lang == 'bn' %} aria-current="true"{% endif %}>বাংলা</button>
+</form>

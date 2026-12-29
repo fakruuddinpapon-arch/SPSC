@@ -2,7 +2,7 @@
 
 Star Private Sporting Club (SPSC) — Austagram, Kishoreganj, Bangladesh.
 
-Internal management platform for sports, creativity, culture and community programmes, with a simple junior experience and a separate management dashboard. Development follows the phased roadmap; **Phase 1 (Project Foundation)**, **Phase 2 (Brand Identity & UI shells)** and **Phase 3 (Authentication & Security)** are complete.
+Internal management platform for sports, creativity, culture and community programmes, with a simple junior experience and a separate management dashboard. Development follows the phased roadmap; **Phase 1 (Project Foundation)**, **Phase 2 (Brand Identity & UI shells)**, **Phase 3 (Authentication & Security)** and **Phase 4 (Member Management)** are complete. The **Phase 9 Founder & Legacy** heritage module is planned, not yet built.
 
 ## Routes
 
@@ -12,9 +12,14 @@ Internal management platform for sports, creativity, culture and community progr
 | `/accounts/login/` | Public | Branded login (rate-limited, CSRF-protected) |
 | `/accounts/logout/` | POST only | Ends the session and returns to the homepage |
 | `/junior/` | Signed in | SPSC Junior dashboard — six large child-friendly tiles |
-| `/junior/<section>/` | Signed in | Junior placeholders (`profile`, `sports`, `activities`, `achievements`, `schedule`, `news`) |
+| `/junior/<section>/` | Signed in | Junior placeholders (`sports`, `activities`, `achievements`, `schedule`, `news`); `/junior/profile/` is the real own-profile view |
+| `/junior/children/<id>/` | Parent / Guardian | Linked child's profile (guardians only see children linked to them) |
 | `/management/` | Management role | SPSC Management dashboard — sidebar, topbar, summary cards, module cards filtered by role |
-| `/management/<section>/` | Management role + section permission | Management placeholders (`members`, `sports`, `cultural`, `community`, `events`, `attendance`, `finance`, `reports`, `settings`) |
+| `/management/members/` | Management role + Members capability | Member directory (search, filters, summary stats) |
+| `/management/members/new/` | Manage Members | Create a member profile (starts Pending, membership ID auto-assigned) |
+| `/management/members/<id>/` | View Members | Member profile — capability-gated sensitive details, guardians, emergency contacts, consents, private documents, audit log |
+| `/management/members/<id>/...` | Capability | Edit, status change, guardian add/edit/unlink, emergency contact add/remove, consent record, document upload/download/verify/delete, audit log |
+| `/management/<section>/` | Management role + section permission | Management sections (`sports`, `cultural`, `community`, `events`, `attendance`, `finance`, `reports`, `settings` remain Phase 5+ placeholders) |
 | `/health/` | Public | JSON health probe |
 
 ## Roles and section access (Phase 3)
@@ -44,6 +49,17 @@ Brand assets are resolved by the `{% brand_asset "name" %}` template tag: drop a
 official file into `static/images/brand/` and it automatically replaces the SVG
 placeholder in `static/images/brand/placeholders/`. Required filenames and
 dimensions are documented in `static/images/brand/README.md`.
+
+## Member Management (Phase 4)
+
+- **Data model** (`apps/members/models.py`): `Member`, `Guardian`, `MemberGuardian`, `GuardianConsent`, `EmergencyContact`, `MemberDocument`, `MemberAuditEvent`. Membership IDs are generated as `SPSC-YYYY-NNNNN`. All test records are synthetic.
+- **Least privilege** (`apps/members/permissions.py`): Super Administrator, President and General Secretary can manage members, guardians, consents and documents; President and General Secretary cannot delete documents (Super Administrator only). Sports and Cultural Secretaries have read-only member/guardian directory access; Treasurers, Coaches, Members and Parents/Guardians have no Members management capabilities.
+- **Status lifecycle** (`apps/members/services/members.py`): corrections go through `change_status` and are audited; activating a minor requires a joining date, a linked guardian, current guardian consent for `membership`, and an emergency contact. Active members cannot be edited into a state missing those safeguards.
+- **Guardians and consents**: the first linked guardian becomes primary; consent history is append-only, with one current decision per member/scope, and only consent from a currently linked guardian counts.
+- **Private documents**: validated for extension, size (max 5 MB) and file signature, stored under the private `PRIVATE_MEDIA_ROOT` (no public URL) with randomised filenames; downloads are streamed only through a capability-checked view and every download is audited.
+- **Bilingual UI**: all Member Management screens and forms are available in English and Bengali (`apps/core/translations/`), with a language switch in the header.
+- **SPSC Junior isolation**: Members see only their own linked profile, Parents/Guardians see only linked children, and management staff see a staff notice instead of Junior profile data.
+- **Audit trail**: member creation, profile updates, status changes, guardian/emergency changes, consents and document access are recorded in the append-only `MemberAuditEvent` log.
 
 ## Stack
 
@@ -75,8 +91,10 @@ Generate a development key:
 
 ```powershell
 .\.venv\Scripts\python.exe manage.py check
-.\.venv\Scripts\python.exe manage.py test
+.\.venv\Scripts\python.exe manage.py test --settings=config.settings.test
 ```
+
+`config.settings.test` uses a fast password hasher and in-memory cache for local test runs only.
 
 ## Project layout
 
@@ -86,8 +104,9 @@ config/                 Project settings
   settings/development.py  Local development (DEBUG=True, SQLite)
   settings/production.py   Production hardening (PostgreSQL, HTTPS, HSTS)
 apps/
-  core/                 Homepage, /health/, Junior & Management shells, brand tag
+  core/                 Homepage, /health/, Junior & Management shells, brand tag, i18n, private storage
   accounts/             Custom User + roles, permissions, login/logout, rate limit
+  members/              Phase 4 Member Management: models, services, forms, views, admin, tests
 templates/              Shared templates (public, junior, management, accounts)
 static/                 Project static assets (CSS, JS, brand placeholders)
 docs/                   Engineering documentation

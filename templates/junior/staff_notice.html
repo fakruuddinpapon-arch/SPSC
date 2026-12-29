@@ -1,0 +1,22 @@
+{% extends "junior/base.html" %}
+{% load static i18n_ext %}
+
+{% block title %}{% tr "junior.staff.title" %} | SPSC Junior{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block junior_content %}
+<section class="junior-panel">
+    <div class="junior-panel__icon">{% include "partials/icon.html" with name="users" %}</div>
+    <p class="junior-panel__eyebrow">{% tr "junior.profile.eyebrow" %}</p>
+    <h1>{% tr "junior.staff.title" %}</h1>
+    <p class="junior-panel__message">{% tr "junior.staff.message" %}</p>
+    <div class="junior-panel__note">
+        {% include "partials/icon.html" with name="shield" %}
+        <span>{% tr "junior.staff.note" %}</span>
+    </div>
+    <p class="mem-form-actions">
+        <a class="btn btn--dark" href="{% url 'core:management' %}">{% tr "junior.staff.open" %} {% include "partials/icon.html" with name="arrow-right" %}</a>
+    </p>
+</section>
+{% endblock %}

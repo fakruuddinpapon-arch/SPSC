@@ -1,0 +1,57 @@
+{% extends "junior/base.html" %}
+{% load static i18n_ext %}
+
+{% block title %}{% tr "junior.guardian.title" %} | SPSC Junior{% endblock %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/members.css' %}">{% endblock %}
+
+{% block junior_content %}
+<a class="junior-back" href="{% url 'core:junior' %}">
+    {% include "partials/icon.html" with name="arrow-left" %}
+    <span>{% tr "junior.back_home" %}</span>
+</a>
+
+<section class="junior-panel">
+    <div class="junior-panel__icon">{% include "partials/icon.html" with name="users" %}</div>
+    <p class="junior-panel__eyebrow">{% tr "junior.profile.eyebrow" %}</p>
+    <h1>{% tr "junior.guardian.title" %}</h1>
+
+    {% if guardian_profile %}
+    <p class="junior-panel__message">{% tr "junior.guardian.lead" name=guardian_profile.full_name %}</p>
+    {% if children %}
+    <h2 class="junior-subtitle">{% tr "junior.guardian.children_title" %}</h2>
+    <ul class="junior-children">
+        {% for child in children %}
+        <li>
+            <a class="junior-child-card" href="{% url 'members:junior_child_detail' child.pk %}">
+                <span class="junior-child-card__main">
+                    <strong>{{ child.full_name }}</strong>
+                    <span class="mem-id">{{ child.membership_id }}</span>
+                </span>
+                <span class="junior-child-card__meta">
+                    <span class="mem-badge mem-badge--soft">{% tr_choice child.age_group "age_group" %}</span>
+                    <span class="mem-badge mem-badge--{{ child.status }}">{% tr_choice child.status "status" %}</span>
+                </span>
+                <span class="junior-child-card__go" aria-hidden="true">{% include "partials/icon.html" with name="arrow-right" %}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="junior-panel__message">{% tr "junior.guardian.no_children" %}</p>
+    {% endif %}
+    <div class="junior-panel__note">
+        {% include "partials/icon.html" with name="shield" %}
+        <span>{% tr "junior.guardian.note" %}</span>
+    </div>
+    {% else %}
+    <p class="junior-panel__message">{% tr "junior.guardian.not_linked" %}</p>
+    <div class="junior-panel__note">
+        {% include "partials/icon.html" with name="shield" %}
+        <span>{% tr "junior.guardian.not_linked_note" %}</span>
+    </div>
+    {% endif %}
+</section>
+
+<p class="junior-demo-note">{% tr "junior.private_note" %}</p>
+{% endblock %}

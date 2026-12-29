@@ -1,34 +1,35 @@
-{% load brand %}
+{% load brand i18n_ext %}
 <footer class="site-footer">
     <div class="container site-footer__grid">
         <div class="site-footer__brand">
             <div class="footer-lockup">
                 <img src="{% brand_asset 'logo-primary' %}" width="44" height="44" alt="">
                 <div>
-                    <strong>Star Private Sporting Club</strong>
-                    <span>Established 2024</span>
+                    <strong>{% tr "brand.club_name" %}</strong>
+                    <span>{% tr "brand.est" %}</span>
                 </div>
             </div>
-            <p class="site-footer__motto">From Tara to STAR &mdash; Preserving Our Roots, Building Our Future.</p>
+            <p class="site-footer__motto">{% tr "brand.motto" %}</p>
         </div>
         <div class="site-footer__col">
-            <h2>Explore</h2>
+            <h2>{% tr "footer.explore" %}</h2>
             <ul>
-                <li><a href="{% url 'core:home' %}">Home</a></li>
-                <li><a href="{% url 'core:junior' %}">SPSC Junior</a></li>
+                <li><a href="{% url 'core:home' %}">{% tr "nav.home" %}</a></li>
+                <li><a href="{% url 'core:junior' %}">{% tr "nav.junior" %}</a></li>
                 {% if not is_junior_user %}
-                <li><a href="{% url 'core:management' %}">SPSC Management</a></li>
+                <li><a href="{% url 'core:management' %}">{% tr "nav.management" %}</a></li>
                 {% endif %}
-                <li><a href="{% url 'core:home' %}#legacy">The Legacy Behind STAR</a></li>
+                <li><a href="{% url 'core:home' %}#legacy">{% tr "footer.legacy_link" %}</a></li>
             </ul>
         </div>
         <div class="site-footer__col site-footer__location">
-            <img src="{% brand_asset 'logo-location' %}" width="64" height="64" alt="Austagram, Kishoreganj location mark">
-            <p>Austagram, Kishoreganj<br>Bangladesh</p>
+            <img src="{% brand_asset 'logo-location' %}" width="64" height="64" alt="{% tr 'brand.location_alt' %}">
+            <p>{% tr "brand.location_line1" %}<br>{% tr "brand.location_line2" %}</p>
         </div>
     </div>
     <div class="container site-footer__bottom">
-        <p>&copy; {% now "Y" %} Star Private Sporting Club.</p>
-        <p class="site-footer__privacy">{% include "partials/icon.html" with name="shield" %} Member and guardian information is kept private.</p>
+        {% now "Y" as current_year %}
+        <p>{% tr "footer.copyright" year=current_year %}</p>
+        <p class="site-footer__privacy">{% include "partials/icon.html" with name="shield" %} {% tr "footer.privacy" %}</p>
     </div>
 </footer>
